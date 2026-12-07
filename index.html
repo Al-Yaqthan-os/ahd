@@ -1245,7 +1245,7 @@ SC.own=()=>{
  ${c4?`<div class="hero"><div class="label">سند ملكية إلكتروني (محاكاة)</div><div style="font-family:var(--f-display);font-size:20px;font-weight:600">الشقة ${uNo(S.unit)} · ${PROJECT}</div><div class="between small"><span style="opacity:.8">رقم السند</span><span class="num">${S.deed}</span></div><div class="between small"><span style="opacity:.8">المالك</span><span>${uname()}</span></div><div class="between small"><span style="opacity:.8">تاريخ التسجيل</span><span>${S.deedDate}</span></div></div>`
  :c3?`<div class="card" style="background:var(--gold-soft);border-color:transparent"><b style="color:var(--gold)">طلبك لدى الوزارة</b><button class="btn ghost sm" data-act="switch" data-r="gov">${ic('swap',16)} خروج والدخول كموظف وزارة</button></div>`
  :`<button class="btn primary" data-act="requestOwn" ${c1&&c2?'':'disabled'}>طلب تسجيل الملكية</button>
-   ${!(c1&&c2)?`<div class="card small"><b>لإكمال العرض بسرعة</b>${!c1&&S.mandate?`<button class="btn ghost sm" data-act="payoff">خصم كل الأقساط المتبقية (محاكاة)</button>`:''}${!c2?`<button class="btn ghost sm" data-act="complete">إكمال بناء ${BLDG[bOf()].name} 100%</button>`:''}</div>`:''}`}`};
+   ${!(c1&&c2)?`<div class="card small"><b>لإكمال العرض بسرعة</b>${!c1&&S.mandate?`<button class="btn ghost sm" data-act="payoff">خصم كل الأقساط المتبقية (محاكاة)</button>`:''}</div>`:''}`}`};
 };
 
 SC.profile=()=>{const r=ROLE[S.role]; const who={investor:['${uname()}','الرقم المدني 12345678 (تجريبي)'],developer:[DEV,'سجل تجاري 1234567 (تجريبي)'],gov:['دائرة البيع على الخارطة','وزارة الإسكان والتخطيط العمراني (محاكاة)'],cbo:['بوابة الخصم المباشر','البنك المركزي العُماني (محاكاة)']}[S.role];
@@ -1253,7 +1253,7 @@ SC.profile=()=>{const r=ROLE[S.role]; const who={investor:['${uname()}','الر�
  <button class="btn ghost" data-go="role">${ic('swap',18)} تبديل الدور</button>
  <div class="card"><h2>أدوات العرض</h2>
   <button class="btn ghost sm" data-act="payoff" ${S.mandate&&remaining()>0?'':'disabled'}>خصم كل الأقساط المتبقية</button>
-  <button class="btn ghost sm" data-act="complete" ${S.unit&&S.done[bOf()]<100?'':'disabled'}>إكمال البناء 100%</button>
+  
   <button class="btn ghost sm" data-act="reset">${ic('reset',16)} إعادة العرض من البداية</button></div>
  <div class="demo-note">نموذج أولي · بيانات تجريبية · لا توجد عمليات بنكية أو حكومية حقيقية</div>`};
 };
@@ -1273,7 +1273,7 @@ SC['dev-home']=()=>{const recv=DEV_BASE+paid(); const monthlyIn=S.mandate&&remai
  </div></div>`};};
 SC['dev-units']=()=>{const b=S.param||myB()[0];let rows='';for(let n=1;n<=20;n++){const s=unitSt(b,n),t=typeOf(n);rows+=`<div class="li"><span class="ib ${ST[s][1]}" style="font-weight:700">${n}</span><div class="grow"><b>${t[2]}</b><div class="muted small"><span class="num">${t[1]}</span> م² · الطابق ${Math.ceil(n/4)}</div></div><div class="end"><b>${fmt(priceOf(b+'-'+n))}</b><div>${chip(ST[s][0],ST[s][1])}</div></div></div>`}
  return {title:'الوحدات',body:`<div class="chips">${myB().map(k=>`<button class="acct amt ${k===b?'on':''}" data-go="dev-units" data-p="${k}">${BLDG[k].name}<small>${countSt(k,'avail')} متاحة</small></button>`).join('')}</div><div class="card"><div class="list">${rows}</div></div>`};};
-SC['dev-progress']=()=>({title:'تقدّم البناء',body:myB().map(k=>`<div class="card"><div class="between"><h2>${BLDG[k].name} · <span class="muted small">${PROJECTS[BLDG[k].p].name}</span></h2><span class="big num" style="font-size:22px">${S.done[k]}%</span></div>${bar(S.done[k],S.done[k]<100?'gold':'')}
+SC['dev-progress-old']=()=>({title:'تقدّم البناء',body:myB().map(k=>`<div class="card"><div class="between"><h2>${BLDG[k].name} · <span class="muted small">${PROJECTS[BLDG[k].p].name}</span></h2><span class="big num" style="font-size:22px">${S.done[k]}%</span></div>${bar(S.done[k],S.done[k]<100?'gold':'')}
   ${S.done[k]<100?`<div class="grid2"><button class="btn ghost sm" data-act="prog" data-b="${k}">${ic('upload',16)} تحديث +10%</button><button class="btn ghost sm" data-act="complete" data-b="${k}">إكمال 100%</button></div>`:chip('مكتمل · أُرسلت المستندات للوزارة','c-green')}</div>`).join('')});
 
 /* --- ministry (intermediary) --- */
@@ -1386,7 +1386,7 @@ const A={
   auto: toggleAuto,
   payoff(){ stopAuto(); let k=0,sum=0; while(remaining()>0&&S.mandate){const t=debitOnce(true); if(!t) break; k++; sum+=t.amt}
     if(k){ sendWA(WA.final()); } save(); render(); toast(`تم خصم ${k} قسطاً (${N(sum)} ر.ع)`)},
-  prog(el){const b=el.dataset.b; S.done[b]=Math.min(100,S.done[b]+10); notify(['gov'],'تحديث بناء',`${BLDG[b].name}: ${S.done[b]}%.`); save(); render()},
+  prog(el){const b=el.dataset.b; S.done[b]=Math.min(100,el.dataset.v!=null?Math.max(S.done[b],+el.dataset.v):S.done[b]+10); notify(['gov'],'تحديث بناء',`${BLDG[b].name}: ${S.done[b]}%.`); save(); render()},
   complete(el){const b=(el&&el.dataset.b)||bOf(); S.done[b]=100; notify(['gov'],'اكتمال بناء',`${BLDG[b].name} مكتمل.`); save(); render(); toast(`اكتمل بناء ${BLDG[b].name}`)},
   approveContract(){S.contractOk=true; save(); toast('تم تسجيل العقد'); render()},
   requestOwn(){S.own=1; notify(['gov'],'طلب تسجيل ملكية',`الشقة ${uNo(S.unit)} · ${uname()}.`); save(); sendWA(WA.ownReq()); render()},
@@ -2069,7 +2069,7 @@ SC.profile=()=>{const s=S.session; if(!s) return SC.login();
  <button class="btn primary" data-act="logout">${ic('back',18)} تسجيل الخروج</button>
  ${s.type==='investor'?`<div class="card"><h2>أدوات العرض</h2>
   <button class="btn ghost sm" data-act="payoff" ${S.mandate&&remaining()>0?'':'disabled'}>خصم كل الأقساط المتبقية</button>
-  <button class="btn ghost sm" data-act="complete" ${S.unit&&S.done[bOf()]<100?'':'disabled'}>إكمال البناء 100%</button></div>`:''}
+  </div>`:''}
  <div class="card"><h2>بيانات العرض</h2><span class="small muted">عدد المستثمرين: <span class="num">${Object.keys(S.users).length}</span></span>
   <button class="btn ghost sm" data-act="wipe">${ic('reset',16)} حذف كل الحسابات والبدء من جديد</button></div>
  <div class="demo-note">نموذج أولي · بيانات تجريبية · الربط مع البنك المركزي محاكاة عبر API</div>`};
@@ -2602,7 +2602,7 @@ Object.assign(A,{
 /* home: summary card opens «شقتي» */
 const _home=SC['inv-home']; SC['inv-home']=()=>{const o=_home(); if(S.reserved) o.body=o.body.replace(/data-go="payments">عرض الدفعات/,'data-go="myapt">دخول شقتي'); return o};
 /* developer progress updates feed the investor's construction log */
-const _prog=A.prog; A.prog=el=>{_prog(el); const b=el.dataset.b; blog(b).unshift({at:today(),p:S.done[b],t:'تحديث إنجاز من المطوّر',v:false}); save(); render()};
+const _prog=A.prog; A.prog=el=>{_prog(el); const b=el.dataset.b; blog(b).unshift({at:today(),p:S.done[b],t:el.dataset.note||'تحديث إنجاز من المطوّر',v:false}); save(); render()};
 })();
 </script>
 <script>
@@ -3740,6 +3740,10 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 <style>.dbline{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-size:12.5px;color:var(--mut,#6b7280)}
 .dbline i{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex:none}
 .dbline.ok i{background:#16a34a}.dbline.err i{background:#dc2626}.dbline.wait i{background:#d4a017}
+.pg-card{display:flex;flex-direction:column;gap:10px}.pg-big{font-size:24px;color:var(--navy,#14213D)}
+.pg-r{width:100%;accent-color:#C9A54C;height:28px}
+.pg-steps{display:flex;gap:8px;flex-wrap:wrap}.chipbtn{border:1px solid var(--line,#E3E1DA);background:transparent;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.chipbtn:active{background:rgba(201,165,76,.15)}.pg-card .btn[disabled]{opacity:.45}
 .own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
@@ -3779,6 +3783,30 @@ let t=null; window.dbKick=()=>{ if(!ROOT||base===null) return; clearTimeout(t); 
 window.dbState=()=>!ROOT?'off':err?'err':base===null?'wait':'ok';
 window.dbSync=sync;
 if(ROOT){ sync(); setInterval(()=>{ if(!document.hidden) sync() },3000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sync() }); window.addEventListener('focus',sync) }
+
+/* ---------- construction progress: only the developer updates it ---------- */
+window.progCard=k=>{ const d=S.done[k], st=window.bInfo?bInfo(k).st:'approved';
+  if(d>=100) return `<div class="card pg-card"><div class="between"><h2>نسبة الإنجاز</h2><b class="num pg-big">100%</b></div>${bar(100,'')}${chip('اكتمل البناء · بانتظار إصدار الملكيات من الوزارة','c-green')}</div>`;
+  if(st!=='approved') return `<div class="card pg-card"><div class="between"><h2>نسبة الإنجاز</h2><b class="num pg-big">${d}%</b></div><span class="small muted">تحديث الإنجاز يكون بعد اعتماد الوزارة للمبنى.</span></div>`;
+  return `<div class="card pg-card" data-k="${k}"><div class="between"><h2>تحديث نسبة الإنجاز</h2><b class="num pg-big"><span class="pg-v">${d}</span>%</b></div>
+   <div class="pg-track"><input type="range" class="pg-r" min="${d}" max="100" step="1" value="${d}" aria-label="نسبة الإنجاز"><div class="between small muted"><span>الحالي <span class="num">${d}%</span></span><span class="num">100%</span></div></div>
+   <div class="pg-steps">${[5,10,25].map(x=>`<button class="chipbtn" data-act="pgadd" data-x="${x}">+<span class="num">${x}</span>%</button>`).join('')}<button class="chipbtn" data-act="pgadd" data-x="100">اكتمل</button></div>
+   <label class="small muted" for="pgn-${k}">وش اللي تم في الموقع؟</label><input id="pgn-${k}" class="input pg-n" maxlength="80" placeholder="مثال: صب سقف الطابق الرابع">
+   <button class="btn primary" data-act="pgsave" data-b="${k}" disabled>${ic('upload',18)} اعتماد التحديث</button>
+   <span class="small muted">يوصل التحديث لكل ملاك المبنى على واتساب، ويظهر للوزارة.</span></div>` };
+const pgUI=c=>{ const r=c.querySelector('.pg-r'), v=+r.value; c.querySelector('.pg-v').textContent=v; c.querySelector('[data-act=pgsave]').disabled=v<=+r.min; r.style.setProperty('--p',((v-r.min)/(100-r.min||1)*100)+'%') };
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('pg-r')) pgUI(e.target.closest('.pg-card')) });
+A.pgadd=el=>{ const c=el.closest('.pg-card'), r=c.querySelector('.pg-r'); const x=+el.dataset.x; r.value=x===100?100:Math.min(100,+r.value+x); pgUI(c) };
+A.pgsave=el=>{ if(S.role!=='developer') return; const c=el.closest('.pg-card'), b=el.dataset.b, v=+c.querySelector('.pg-r').value, note=c.querySelector('.pg-n').value.trim();
+  if(v<=S.done[b]) return; const _p=A._progBase; _p({dataset:{b,v,note:note?`${note}`:'تحديث إنجاز من المطوّر'}});
+  if(S.done[b]>=100) notify(['gov'],'اكتمال بناء',`${BLDG[b].name} · ${PROJECTS[BLDG[b].p].name}: اكتمل البناء 100%.`);
+  save(); render(); toast(`صار الإنجاز ${S.done[b]}%`) };
+A._progBase=A.prog;
+['prog','complete'].forEach(n=>{ const f=A[n]; if(f) A[n]=el=>{ if(S.role!=='developer') return; return f(el) } });
+SC['dev-progress']=()=>({title:'تقدّم البناء',body:myB().map(k=>`<div class="sec">${PROJECTS[BLDG[k].p].name} · ${BLDG[k].name}</div>${progCard(k)}`).join('')});
+const _dbo=SC['dev-bo']; SC['dev-bo']=()=>{ const o=_dbo(); if(S.role==='developer') o.body=progCard(S.param)+o.body;
+  else o.body=`<div class="card pg-card"><div class="between"><h2>نسبة الإنجاز</h2><b class="num pg-big">${S.done[S.param]}%</b></div>${bar(S.done[S.param],S.done[S.param]<100?'gold':'')}<span class="small muted">يحدّثها المطوّر.</span></div>`+o.body; return o };
+
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
