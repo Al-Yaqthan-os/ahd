@@ -990,7 +990,7 @@ let S; try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 S.auto=false;
 if(!S.role&&!['login','role'].includes(S.screen)) S.screen='splash';
 if(S.screen!=='splash'&&S.role) {}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}; if(window.dbKick) dbKick()};
 const notify=(to,t,b)=>S.notifs.unshift({to,t,b,d:'الآن',r:{}});
 const price=()=>S.unit?(S.lockP?S.lockP+priceOf(S.unit,S.finish)-priceOf(S.unit,'bare'):priceOf(S.unit,S.finish))+(S.extras||0):0;
 const down=()=>downOf(price());
@@ -2070,7 +2070,7 @@ SC.profile=()=>{const s=S.session; if(!s) return SC.login();
  ${s.type==='investor'?`<div class="card"><h2>أدوات العرض</h2>
   <button class="btn ghost sm" data-act="payoff" ${S.mandate&&remaining()>0?'':'disabled'}>خصم كل الأقساط المتبقية</button>
   <button class="btn ghost sm" data-act="complete" ${S.unit&&S.done[bOf()]<100?'':'disabled'}>إكمال البناء 100%</button></div>`:''}
- <div class="card"><h2>بيانات العرض</h2><span class="small muted">على هذا الجهاز: <span class="num">${Object.keys(S.users).length}</span></span>
+ <div class="card"><h2>بيانات العرض</h2><span class="small muted">عدد المستثمرين: <span class="num">${Object.keys(S.users).length}</span></span>
   <button class="btn ghost sm" data-act="wipe">${ic('reset',16)} حذف كل الحسابات والبدء من جديد</button></div>
  <div class="demo-note">نموذج أولي · بيانات تجريبية · الربط مع البنك المركزي محاكاة عبر API</div>`};
 };
@@ -3720,4 +3720,51 @@ window.afterRender=function(){
 A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 })();
 </script>
-</body></html>
+<style>.dbline{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-size:12.5px;color:var(--mut,#6b7280)}
+.dbline i{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex:none}
+.dbline.ok i{background:#16a34a}.dbline.err i{background:#dc2626}.dbline.wait i{background:#d4a017}
+</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
+(function(){
+const DB_DEFAULT='';
+const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','blog','waCfg'];
+let url='';
+try{ const q=new URLSearchParams(location.search).get('db'); if(q) localStorage.setItem('ahd-db',q); url=localStorage.getItem('ahd-db')||'' }catch(e){}
+url=(url||DB_DEFAULT).trim().replace(/\/+$/,'').replace(/\/?\.json$/,'');
+const ROOT=url?url+'/ahd':'';
+const enc=v=>JSON.stringify(v===undefined?null:v);
+const flat=()=>{const r={}; SH.forEach(k=>{ if(k==='users'){ const U=S.users||{}; Object.keys(U).forEach(id=>r['users/'+id]=enc(U[id])) } else if(S[k]!==undefined) r[k]=enc(S[k]) }); return r};
+const flatR=d=>{const r={}; if(!d||typeof d!=='object') return r; SH.forEach(k=>{ if(k==='users'){ const U=d.users; if(U&&typeof U==='object') Object.keys(U).forEach(id=>{ if(typeof U[id]==='string') r['users/'+id]=U[id] }) } else if(typeof d[k]==='string') r[k]=d[k] }); return r};
+const put=(k,v)=>{ if(k.startsWith('users/')){ const id=k.slice(6); S.users=S.users||{}; if(v==null) delete S.users[id]; else S.users[id]=JSON.parse(v) } else { if(v==null) delete S[k]; else S[k]=JSON.parse(v) } };
+let base=null, inflight=false, again=false, last=0, err=false, needRender=false;
+const typing=()=>{const a=document.activeElement; return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+function redraw(){ if(typing()||document.querySelector('.ceremony,.sheet.show,.overlay.show')){needRender=true;return} needRender=false; const s=document.getElementById('scr'), y=s?s.scrollTop:0; render(); const n=document.getElementById('scr'); if(n) n.scrollTop=y }
+async function sync(){
+  if(!ROOT) return; if(inflight){again=true;return} inflight=true;
+  try{
+    const res=await fetch(ROOT+'.json',{cache:'no-store'}); if(!res.ok) throw 0;
+    const R=flatR(await res.json()), L=flat(), keys=new Set([...Object.keys(R),...Object.keys(L)]), up={}; let took=false;
+    const first=base===null, empty=!Object.keys(R).length;
+    keys.forEach(k=>{ const r=R[k], l=L[k];
+      if(r===l) return;
+      if(first){ if(r!==undefined&&!empty){ put(k,r); took=true } else if(l!==undefined) up[k]=l; return }
+      const b=base[k];
+      if(l===b){ put(k,r); took=true }            // only the other side changed
+      else up[k]=l===undefined?null:l;           // our change wins
+    });
+    if(Object.keys(up).length){ const p=await fetch(ROOT+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(up)}); if(!p.ok) throw 0 }
+    base=flat(); err=false; last=Date.now();
+    if(took){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} redraw() }
+    else if(needRender) redraw();
+  }catch(e){ err=true }
+  finally{ inflight=false; if(again){again=false; setTimeout(sync,50)} }
+}
+let t=null; window.dbKick=()=>{ if(!ROOT||base===null) return; clearTimeout(t); t=setTimeout(sync,250) };
+window.dbState=()=>!ROOT?'off':err?'err':base===null?'wait':'ok';
+window.dbSync=sync;
+if(ROOT){ sync(); setInterval(()=>{ if(!document.hidden) sync() },3000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sync() }); window.addEventListener('focus',sync) }
+/* status line in the profile */
+const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
+  const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
+  o.body+=`<div class="dbline ${st}"><i></i><span>${txt}</span></div>`; return o };
+})();
+</script></body></html>
