@@ -2715,6 +2715,21 @@ function certHTML(locked){ const id=S.unit,[b,n]=id.split('-'),t=typeOf(+n),p=pr
    <div class="c-foot"><div class="c-qr" id="certQR" aria-label="رمز تحقق"></div><div class="c-seal"><span>${ic('check',18)}</span><b>موثّقة لدى وزارة الإسكان</b><small>امسح الرمز للتحقق من الملكية</small></div></div>
    ${locked?`<div class="c-lock">${ic('lock',26)}<b>تُفتح يوم استلامك</b><small>تكتمل أجزاء مفتاحك كلها، وتصدر الشهادة باسمك</small></div>`:''}</div>` }
 
+const CA=()=>{const a=window.myApts?myApts():[]; return a[window.aptIdx?aptIdx():0]||{}};
+function ownBlock(){
+  if(S.own===2) return `<div class="sec">استلام الملكية</div>
+    ${CA().deedGot?'':`<div class="card own-ready"><b>صدر صك ملكيتك من وزارة الإسكان</b><span class="small muted">رقم السند <b class="num" dir="ltr">${S.deed}</b> · ${S.deedDate||''}</span><button class="btn kbtn" data-act="getdeed">${ic('doc',20)} استلم ملكيتك</button></div>`}
+    ${CA().deedGot?certHTML(false):''}`;
+  if(S.own===1) return `<div class="sec">استلام الملكية</div><div class="card own-wait">${chip('بانتظار الوزارة','c-gold')}<b>طلبك وصل وزارة الإسكان</b><span class="small muted">تراجع الوزارة سداد كامل الثمن واكتمال المبنى، وتصدر صك الملكية باسمك. يوصلك إشعار على واتساب أول ما يصدر.</span></div>`;
+  return `<div class="sec">استلام الملكية</div><div class="card own-ask"><b>استلمت مفتاحك، باقي الملكية</b><span class="small muted">اطلب من وزارة الإسكان إصدار صك ملكية الشقة <span class="num">${uNo(S.unit)}</span> باسمك. الوزارة تصدره مباشرة بدون المطوّر.</span><button class="btn kbtn" data-act="askown">${ic('doc',20)} اطلب استلام الملكية</button></div>`;
+}
+A.askown=()=>{ if(!S.keyGot||S.own) return; S.own=1; S.ownAt=today();
+  notify(['gov'],'طلب استلام ملكية',`الشقة ${uNo(S.unit)} · ${uname()} · استلم المفتاح ويطلب صك الملكية.`); save();
+  try{ sendWA(`📄 ${H()}\n\nوصل طلب استلام ملكية الشقة ${uNo(S.unit)} إلى وزارة الإسكان والتخطيط العمراني.\nيوصلك إشعار أول ما يصدر الصك.`) }catch(_){}
+  toast('أُرسل الطلب للوزارة'); render() };
+A.getdeed=()=>{ if(S.own!==2) return; CA().deedGot=true; CA().deedAt=today(); save();
+  try{ sendWA(`🏛️ ${H()}\n\nاستلمت صك ملكية الشقة ${uNo(S.unit)}.\nرقم السند: ${S.deed}\n\nمبروك، الشقة مسجّلة باسمك.`) }catch(_){}
+  toast('مبروك، الشقة مسجّلة باسمك'); render() };
 SC['key-day']=()=>{
   if(!S.reserved) return {title:'يوم استلام المفتاح',body:empty('key','ما عندك شقة بعد','بعد ما تحجز شقتك، يبدأ هنا العدّ التنازلي لمفتاحك.','projects','','عرض المشاريع')};
   const id=S.unit,b=bOf_(),p=projOf(id),c=cd(),P=pieces(),own=canGet(),got=!!S.keyGot,d=S.done[b],fl=floorOf(id);
@@ -2734,7 +2749,9 @@ SC['key-day']=()=>{
 
   <div class="sec">أجزاء مفتاحك</div>
   <div class="kparts">${P.map(([n,ok],i)=>`<div class="kp ${ok?'on':''}"><i>${ok?ic('check',13):i+1}</i><span>${n}</span></div>`).join('')}
-    <div class="kp star ${got?'on':''}"><i>${got?ic('check',13):'★'}</i><span>استلام المفتاح</span></div></div>
+    <div class="kp star ${got?'on':''}"><i>${got?ic('check',13):'★'}</i><span>استلام المفتاح</span></div>
+    <div class="kp star ${S.own===2&&CA().deedGot?'on':''}"><i>${S.own===2&&CA().deedGot?ic('check',13):'★'}</i><span>استلام الملكية</span></div></div>
+  ${got?ownBlock():''}
 
   <div class="sec">يوميات شقتي</div>
   <div class="diary">${diary.map(e=>`<div class="dcard"><div class="dimg">${bldgSVG(e.p,fl)}</div><div class="dbody"><span class="muted small">${e.at}</span><b>${esc(e.t)}</b><div class="between small"><span class="muted">الإنجاز</span><b class="num">${e.p}%</b></div>${bar(e.p,'gold')}</div></div>`).join('')}
@@ -3471,7 +3488,7 @@ SC['gov-bldg']=()=>{ const k=S.param, o=info(k), P=PROJECTS[BLDG[k].p], e=escrow
    <div class="small muted">رصيد دفعات المشترين المسجّلة لدى الوزارة.</div></div>
   <div class="card"><div class="between"><h2>الإنجاز</h2><b class="num">${S.done[k]}%</b></div>${bar(S.done[k],done?'':'gold')}<div class="small muted">${done?'اكتمل البناء.':'إصدار الملكية يكون بعد اكتمال البناء.'}</div></div>
   <div class="between"><div class="sec" style="margin:0">الملاك وإصدار الملكية</div>${elig.length>1?`<button class="btn green sm" data-act="deedall" data-k="${k}">إصدار للجميع (<span class="num">${elig.length}</span>)</button>`:''}</div>
-  <div class="stack">${rows.map(({id,x,r})=>{ const st=!r?{t:'بيانات المالك مسجّلة',c:'c-info'}:r.a.own===2?{t:'صدرت الملكية',c:'c-green'}:r.rem>0?{t:`متبقي ${N(r.rem)} ر.ع`,c:'c-gold'}:!done?{t:'سدّد كامل الثمن',c:'c-info'}:{t:'مؤهّل للملكية',c:'c-green'};
+  <div class="stack">${rows.map(({id,x,r})=>{ const st=!r?{t:'بيانات المالك مسجّلة',c:'c-info'}:r.a.own===2?{t:r.a.deedGot?'استلم المالك الملكية':'صدرت الملكية',c:'c-green'}:r.a.own===1&&r.rem===0&&done?{t:'طلب استلام الملكية',c:'c-gold'}:r.rem>0?{t:`متبقي ${N(r.rem)} ر.ع`,c:'c-gold'}:!done?{t:'سدّد كامل الثمن',c:'c-info'}:{t:'مؤهّل للملكية',c:'c-green'};
      return `<div class="by-row"><span class="iv-no num">${uNo(id)}</span><div class="grow"><b>${esc(x.name)}</b><div class="small muted">الرقم المدني <b class="num" dir="ltr">${x.civil||'—'}</b></div>${r?`<div class="small muted">مدفوع <span class="num">${N(r.paid)}</span> من <span class="num">${N(r.price)}</span> ر.ع${r.a.deed?` · سند <span class="num" dir="ltr">${r.a.deed}</span>`:''}</div>`:''}</div>
       <div class="iv-end">${chip(st.t,st.c)}${r&&r.rem===0&&done&&r.a.own!==2?`<button class="btn green sm" data-act="deed" data-key="${r.key}">إصدار الملكية</button>`:''}</div></div>` }).join('')||`<div class="card small muted" style="text-align:center">ما فيه ملاك في هذا المبنى بعد.</div>`}</div>
   <div class="small muted">تصدر الوزارة الملكية مباشرة بعد التأكد من اكتمال البناء وسداد كامل المبلغ، بدون الرجوع للمطوّر.</div>`} };
@@ -3723,7 +3740,7 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 <style>.dbline{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-size:12.5px;color:var(--mut,#6b7280)}
 .dbline i{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex:none}
 .dbline.ok i{background:#16a34a}.dbline.err i{background:#dc2626}.dbline.wait i{background:#d4a017}
-</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
+.own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
 const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','blog','waCfg'];
