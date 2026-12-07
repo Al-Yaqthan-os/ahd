@@ -3576,6 +3576,29 @@ pick.forEach((unit,i)=>{ const [name,ph,civil]=P[i], k='968'+ph; if(S.users[k]) 
       for(let m=0;m<(i===0?5:i===1?3:i===2?2:0);m++){ const x=addTxn('debit',500,m+1); x.date=day(25-i*4-m*7) } } }) });
 S.seedC=1; save();
 })();
+/* ===================== ready example: a finished building with owners at every ownership stage ===================== */
+(function(){
+if(S.seedK>=1||!BLDG.L) return;
+const day=k=>{ const d=new Date(); d.setDate(d.getDate()-k); return today?(()=>{const t=new Date(d);return t.toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})})():d.toISOString().slice(0,10) };
+const sold=[]; for(let n=1;n<=20;n++){ if(unitSt('L',n)==='sold') sold.push('L-'+n) }
+const P=[['فيصل بن سعيد الحبسي','97112233','16048213',true,false],['نورة بنت عبدالله الريامي','97223344','17159324',true,false],['خالد بن محمد الشكيلي','97334455','18260435',false,false],['عائشة بنت سالم البوسعيدي','97445566','19371546',true,true]];
+P.forEach(([name,ph,civil,key,deed],i)=>{ const unit=sold[i]; if(!unit) return; const k='968'+ph; if(S.users[k]) return;
+  S.users[k]={name,phone:'+968 '+ph.slice(0,4)+' '+ph.slice(4),civil,created:new Date().toISOString(),demo:true,apts:[{unit,finish:'bare',selFinish:'bare',reserved:false,signed:false,signDate:null,contractOk:false,downPaid:false,mandate:false,months:0,txns:[],own:0,deed:null,deedDate:null,wa:[],waSeen:0,lastApi:null,plan:null,pf:null,due:null,late:0,extras:0,tourRoom:null,tourFin:null,lockP:null,keyGot:false,keyAt:null}],cur:0};
+  withUser(k+'#0',()=>{ S.reserved=true; S.lockP=priceOf(unit,'bare'); S.signed=true; S.contractOk=true; S.downPaid=true; S.mandate=true;
+    addTxn('down',down()); addTxn('extra',remaining());
+    if(key){ S.keyGot=true; S.keyAt=day(6-i) }
+    if(deed){ S.own=2; S.deed='OM-MCT-2026-'+String(431907+i); S.deedDate=day(2); S.deedGot=true } }) });
+S.done.L=100;
+S.blog=S.blog||{}; S.blog.L=[
+  {at:day(9),p:100,t:'اكتمال المبنى واستلام شهادة إتمام البناء من البلدية',v:false},
+  {at:day(24),p:96,t:'تركيب المصاعد واختبارها، وتشطيب المداخل',v:false},
+  {at:day(45),p:90,t:'أعمال الدهان النهائي والأبواب الداخلية',v:false},
+  {at:day(70),p:82,t:'تركيب الألمنيوم والزجاج للواجهات',v:false},
+  {at:day(100),p:70,t:'تمديدات الكهرباء والسباكة لكل الطوابق',v:false},
+  {at:day(140),p:55,t:'صب سقف الطابق الأخير',v:false},
+  {at:day(200),p:30,t:'اكتمال الهيكل الخرساني للطوابق الأولى',v:false}];
+S.seedK=1; save();
+})();
 </script>
 <script>
 /* ===================== developer: companies → buildings → owners with paid / remaining ===================== */
@@ -3751,7 +3774,7 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 .own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
-const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','blog','waCfg'];
+const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','blog','waCfg'];
 let url='';
 try{ const q=new URLSearchParams(location.search).get('db'); if(q) localStorage.setItem('ahd-db',q); url=localStorage.getItem('ahd-db')||'' }catch(e){}
 url=(url||DB_DEFAULT).trim().replace(/\/+$/,'').replace(/\/?\.json$/,'');
@@ -3811,6 +3834,11 @@ SC['dev-progress']=()=>({title:'تقدّم البناء',body:myB().map(k=>`<div
 const _dbo=SC['dev-bo']; SC['dev-bo']=()=>{ const o=_dbo(); if(S.role==='developer') o.body=progCard(S.param)+o.body;
   else o.body=`<div class="card pg-card"><div class="between"><h2>نسبة الإنجاز</h2><b class="num pg-big">${S.done[S.param]}%</b></div>${bar(S.done[S.param],S.done[S.param]<100?'gold':'')}<span class="small muted">يحدّثها المطوّر.</span></div>`+o.body; return o };
 
+
+const _ghK=SC['gov-home']; SC['gov-home']=()=>{ const o=_ghK(); const R={};
+  Object.values(S.users||{}).forEach(u=>(u.apts||[]).forEach(a=>{ if(!a.reserved||!a.unit||!a.keyGot||a.own===2) return; const b=a.unit.split('-')[0]; if(S.done[b]>=100) R[b]=(R[b]||0)+1 }));
+  const ks=Object.keys(R); if(!ks.length) return o;
+  o.body=ks.map(b=>`<button class="nextap" data-go="gov-bldg" data-p="${b}"><span class="ap-d">${ic('doc',22)}</span><span class="grow"><small>ملكيات جاهزة للإصدار</small><b><span class="num">${R[b]}</span> ${R[b]>2?'ملاك':'مالك'} استلموا المفتاح</b><small>${PROJECTS[BLDG[b].p].name} · ${BLDG[b].name} · اكتمل البناء</small></span>${ic('next',16)}</button>`).join('')+o.body; return o };
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
