@@ -1966,7 +1966,7 @@ const otherLinks=cur=>`<div class="auth-links">${cur!=='login'?`<button class="l
 
 SC.login=()=>{const users=Object.entries(DIRECTORY).map(([d,n])=>['968'+d,{name:n}]);
  return shell(`${logoBlock('البيع على الخارطة','سجّل دخولك بهويتك الرقمية أو برقم هاتفك')}
- <button class="btn tq-btn" type="button" data-act="tqstart"><span class="tq-mark">${ic('shield',20)}</span>الدخول عبر ثقة<small>الهوية الرقمية الوطنية</small></button>
+ <button class="btn tq-btn" type="button" data-act="tqstart"><span class="tq-mark">${ic('shield',20)}</span>دخول الأفراد عبر ثقة<small>للمستثمرين الأفراد · الهوية الرقمية الوطنية</small></button>
  <div class="or-line"><span>أو برقم الهاتف</span></div>
  <form class="form" id="fInv" novalidate>
   <div class="field"><label for="ph">رقم الهاتف</label><div class="phone-in"><span class="num">+968</span><input class="input num" id="ph" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="9XXXXXXX"></div><span class="err" id="eph"></span></div>
@@ -2042,7 +2042,7 @@ SC.theqa=()=>{ const t=S.tq||{st:'id'};
   <button class="btn primary" type="submit" id="invBtn">ربط وإرسال رمز التحقق</button>
  </form>
    <button class="linkbtn" type="button" data-act="tqcancel">إلغاء</button>`);
-  return shell(`${logoBlock('الدخول عبر ثقة','اكتب رقمك المدني، ويوصلك طلب دخول على تطبيق ثقة')}
+  return shell(`${logoBlock('دخول الأفراد عبر ثقة','اكتب رقمك المدني، ويوصلك طلب دخول على تطبيق ثقة')}
    <div class="form"><div class="field"><label for="tqc">الرقم المدني</label><input class="input num" id="tqc" inputmode="numeric" maxlength="9" placeholder="الرقم المدني" value="${esc(t.civil||'')}"><span class="err" id="etq"></span></div>
    <button class="btn primary" type="button" data-act="tqgo">متابعة</button></div>
    <button class="linkbtn" type="button" data-go="login">${ic('back',16)} الدخول برقم الهاتف</button>`); };
