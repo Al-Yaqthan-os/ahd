@@ -3599,26 +3599,6 @@ S.blog=S.blog||{}; S.blog.L=[
   {at:day(200),p:30,t:'اكتمال الهيكل الخرساني للطوابق الأولى',v:false}];
 S.seedK=1; save();
 })();
-/* ===================== trust examples: one company excellent, one under follow-up ===================== */
-(function(){
-if(S.seedT>=1) return;
-const crs=[...new Set(Object.values(PROJECTS).map(p=>p.cr))]; if(crs.length<3) return;
-const [mid,low,top]=crs; const bl=cr=>Object.keys(BLDG).filter(k=>PROJECTS[BLDG[k].p].cr===cr), pids=cr=>Object.keys(PROJECTS).filter(p=>PROJECTS[p].cr===cr);
-const inB=(cr,u)=>u&&bl(cr).includes(u.split('-')[0]);
-const day=k=>{ const d=new Date(); d.setDate(d.getDate()-k); return d.toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}) };
-S.blog=S.blog||{};
-/* excellent: every request answered, appointments kept, regular site updates */
-(S.reqs||[]).forEach(r=>{ if(inB(top,r.unit)&&r.st==='new'){ r.st='replied'; (r.thread=r.thread||[]).push({from:'dev',t:'تم الاطلاع، وفريقنا يتواصل معك خلال يومين.',at:day(1)}) } });
-(S.appts||[]).forEach(a=>{ if(pids(top).includes(a.pid)&&a.st==='proposed'){ a.st='booked'; delete a.prop } });
-bl(top).forEach(k=>{ if(S.done[k]>=100) return; const d=S.done[k]; S.blog[k]=[0,1,2,3,4].map(i=>({at:day(8+i*21),p:Math.max(0,d-i*6),t:['أعمال التشطيب الداخلي للطوابق العليا','تركيب التمديدات الكهربائية','صب سقف الطابق الأخير','اكتمال الجدران الخارجية','اكتمال الهيكل الخرساني'][i],v:false})) });
-/* under follow-up: owners waiting for replies, moved appointments, almost no site updates */
-const R=(S.reqs||[]).filter(r=>inB(low,r.unit)); R.forEach(r=>{ r.st='new'; r.thread=(r.thread||[]).filter(t=>t.from!=='dev') });
-const U=[]; bl(low).forEach(k=>{ for(let n=1;n<=20;n++) U.push(k+'-'+n) });
-['تأخر تحديث نسبة الإنجاز','استفسار عن موعد التسليم','ملاحظة على جودة اللياسة'].forEach((t,i)=>S.reqs.push({id:'REQ-'+(730100+i),by:'seed:'+U[i*3],name:'مالك',unit:U[i*3],type:'ask',title:t,st:'new',at:new Date().toISOString().slice(0,10),thread:[{from:'inv',t,at:day(9+i*4)}],seed:true}));
-(S.appts||[]).forEach(a=>{ if(pids(low).includes(a.pid)&&a.st==='booked'){ a.st='proposed'; a.prop={date:a.date,time:'13:00',why:'انشغال فريق الموقع'} } });
-bl(low).forEach(k=>{ S.blog[k]=[{at:day(95),p:S.done[k],t:'تحديث إنجاز من المطوّر',v:false}] });
-S.seedT=1; save();
-})();
 </script>
 <script>
 /* ===================== developer: companies → buildings → owners with paid / remaining ===================== */
@@ -3794,7 +3774,7 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 .own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
-const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','seedT','blog','waCfg'];
+const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','blog','waCfg'];
 let url='';
 try{ const q=new URLSearchParams(location.search).get('db'); if(q) localStorage.setItem('ahd-db',q); url=localStorage.getItem('ahd-db')||'' }catch(e){}
 url=(url||DB_DEFAULT).trim().replace(/\/+$/,'').replace(/\/?\.json$/,'');
@@ -3859,56 +3839,6 @@ const _ghK=SC['gov-home']; SC['gov-home']=()=>{ const o=_ghK(); const R={};
   Object.values(S.users||{}).forEach(u=>(u.apts||[]).forEach(a=>{ if(!a.reserved||!a.unit||!a.keyGot||a.own===2) return; const b=a.unit.split('-')[0]; if(S.done[b]>=100) R[b]=(R[b]||0)+1 }));
   const ks=Object.keys(R); if(!ks.length) return o;
   o.body=ks.map(b=>`<button class="nextap" data-go="gov-bldg" data-p="${b}"><span class="ap-d">${ic('doc',22)}</span><span class="grow"><small>ملكيات جاهزة للإصدار</small><b><span class="num">${R[b]}</span> ${R[b]>2?'ملاك':'مالك'} استلموا المفتاح</b><small>${PROJECTS[BLDG[b].p].name} · ${BLDG[b].name} · اكتمل البناء</small></span>${ic('next',16)}</button>`).join('')+o.body; return o };
-/* ---------- trust index: a developer's score out of 100, from what happens on the platform ---------- */
-(function(){
-const TW=[['esc','حساب الضمان',20],['upd','تحديثات الإنجاز',20],['req','الرد على طلبات الملاك',20],['apt','الالتزام بالمواعيد',15],['dlv','التسليم وإصدار الملكيات',15],['law','الامتثال لاشتراطات الوزارة',10]];
-const pidsOf=cr=>Object.keys(PROJECTS).filter(p=>PROJECTS[p].cr===cr);
-const bldOf=cr=>Object.keys(BLDG).filter(k=>PROJECTS[BLDG[k].p].cr===cr);
-const pct=x=>Math.max(0,Math.min(1,x));
-window.trustOf=cr=>{ const P=pidsOf(cr), B=bldOf(cr), info=k=>window.bInfo?bInfo(k):{st:'approved'};
-  const AP=B.filter(k=>info(k).st==='approved'), f={}, why={};
-  // escrow account on every approved building
-  const withEsc=AP.filter(k=>{const i=info(k); return i.escrow&&i.escrow.acct}).length;
-  f.esc=AP.length?withEsc/AP.length:1; why.esc=`${withEsc} من ${AP.length} ${AP.length>2?'مباني':'مبنى'} لها حساب ضمان`;
-  // progress updates on buildings still under construction
-  const run=AP.filter(k=>S.done[k]<100), L=k=>(window.aptBlog?aptBlog(k):[]).length;
-  f.upd=run.length?run.reduce((a,k)=>a+pct(L(k)/4),0)/run.length:1; const few=run.filter(k=>L(k)<4);
-  why.upd=few.length?`${few.map(k=>BLDG[k].name).slice(0,2).join('، ')}${few.length>2?' وغيرها':''}: تحديثات قليلة`:'كل المباني لها تحديثات منتظمة';
-  // replies to owners' requests
-  const R=(S.reqs||[]).filter(r=>r.unit&&B.includes(r.unit.split('-')[0])), open=R.filter(r=>r.st==='new').length;
-  f.req=R.length?(R.length-open)/R.length:1; why.req=R.length?`${R.length-open} من ${R.length} طلب عليها رد${open?` · ${open} بانتظار الرد`:''}`:'ما فيه طلبات';
-  // appointments kept (a moved appointment counts half)
-  const A=(S.appts||[]).filter(a=>P.includes(a.pid)&&a.st!=='noshow'), moved=A.filter(a=>a.st==='proposed').length, gone=A.filter(a=>/cancel/.test(a.st)&&a.cby==='dev').length;
-  f.apt=A.length?(A.length-moved*.5-gone)/A.length:1; why.apt=A.length?`${A.length} موعد · ${moved} تغيّر وقته من المطوّر`:'ما فيه مواعيد';
-  // finished buildings: owners who got the key also got their deed
-  let keys=0,deeds=0; Object.values(S.users||{}).forEach(u=>(u.apts||[]).forEach(a=>{ if(a.reserved&&a.unit&&B.includes(a.unit.split('-')[0])&&S.done[a.unit.split('-')[0]]>=100&&a.keyGot){ keys++; if(a.own===2) deeds++ } }));
-  const done=AP.filter(k=>S.done[k]>=100).length, avg=AP.length?AP.reduce((a,k)=>a+S.done[k],0)/AP.length:0;
-  f.dlv=keys?.5+.5*deeds/keys:done?1:pct(.6+avg/250); why.dlv=keys?`${deeds} من ${keys} مالك استلموا الملكية`:done?`${done} ${done>2?'مباني مكتملة':'مبنى مكتمل'}`:`متوسط الإنجاز ${Math.round(avg)}%`;
-  // ministry approvals: rejected launches count against
-  const rej=B.filter(k=>info(k).st==='rejected').length; f.law=B.length?1-rej/B.length:1; why.law=rej?`${rej} طلب مبنى مرفوض`:'كل المباني معتمدة';
-  const parts=TW.map(([k,t,w])=>({k,t,w,v:f[k],pts:Math.round(f[k]*w),why:why[k]}));
-  const score=Math.round(parts.reduce((a,x)=>a+x.v*x.w,0));
-  const tier=score>=85?['ممتاز','c-green','#12805C']:score>=70?['جيد','c-info','#1546C0']:['تحت المتابعة','c-red','#C0262D'];
-  return {score,tier,parts,name:(PROJECTS[P[0]]||{}).dev||''} };
-const ring=(t,sz)=>{ const r=sz/2-6, c=2*Math.PI*r; return `<div class="tr-ring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#E8F0FF" stroke-width="7"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${t.tier[2]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*t.score/100} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><b class="num">${t.score}</b></div>` };
-window.trustBadge=cr=>{ const t=trustOf(cr); return `<span class="tr-badge ${t.tier[1]}">${ic('shield',13)} ثقة <span class="num">${t.score}</span> · ${t.tier[0]}</span>` };
-window.trustCard=(cr,full)=>{ const t=trustOf(cr), low=[...t.parts].sort((a,b)=>a.v-b.v)[0];
-  return `<div class="card tr-card"><div class="tr-head">${ring(t,full?92:72)}<div class="grow"><span class="small muted">مؤشر الثقة</span><b class="tr-name">${esc(t.name)}</b>${chip(t.tier[0],t.tier[1])}</div></div>
-  ${full?`<div class="tr-list">${t.parts.map(x=>`<div class="tr-row"><div class="between"><span>${x.t}</span><b class="num">${x.pts}<small>/${x.w}</small></b></div>${bar(Math.round(x.v*100),'')}<span class="small muted">${x.why}</span></div>`).join('')}</div>
-   ${S.role==='developer'&&low.v<1?`<div class="tr-tip">${ic('spark',16)}<span><b>ترفع درجتك من:</b> ${low.t} · ${low.why}</span></div>`:''}
-   <span class="small muted">يحسبها النظام تلقائياً من بيانات المنصة، ولا يقدر المطوّر يعدّلها. تراجعها وزارة الإسكان والتخطيط العمراني.</span>`
-  :`<button class="btn ghost sm" data-go="trust" data-p="${cr}">${ic('shield',16)} تفاصيل مؤشر الثقة</button>`}</div>` };
-SC.trust=()=>({title:'مؤشر الثقة',body:trustCard(S.param,true)});
-/* investor: on the project page and the project cards */
-const _bl=SC.buildings; SC.buildings=()=>{ const o=_bl(); const b=S.param||S.bldg||'A', cr=BLDG[b]&&PROJECTS[BLDG[b].p].cr; if(cr){ const i=o.body.indexOf('<div class="btabs"'); const c=trustCard(cr,false); o.body=i>=0?o.body.slice(0,i)+c+o.body.slice(i):c+o.body } return o };
-const _ih=SC['inv-home'], _pr=SC.projects;
-const badge=o=>{ o.body=o.body.replace(/(<div class="pcard"[^>]*data-p="([A-Z])"[\s\S]*?<div class="pc-body"><b>[^<]*<\/b>)/g,(m,a,b)=>a+(BLDG[b]?`<div class="pc-row">${trustBadge(PROJECTS[BLDG[b].p].cr)}</div>`:'')); o.body=o.body.replace(/(<div class="card flushp" data-go="buildings" data-p="([A-Z])"[\s\S]*?<div class="between"><h2>[^<]*<\/h2>[\s\S]*?<\/div>)/g,(m,a,b)=>a+(BLDG[b]?`<div class="tr-top">${trustBadge(PROJECTS[BLDG[b].p].cr)}</div>`:'')); return o };
-if(_ih) SC['inv-home']=()=>badge(_ih()); if(_pr) SC.projects=()=>badge(_pr());
-/* developer and ministry: on the company page; ministry: on the companies list */
-const _co=SC['dev-co']; SC['dev-co']=()=>{ const o=_co(); const cr=S.role==='gov'?S.gco:(S.session&&S.session.id); if(cr&&o.body) o.body=trustCard(cr,true)+o.body; return o };
-const _gc=SC['gov-cos']; SC['gov-cos']=()=>{ const o=_gc(); o.body=o.body.replace(/(data-act="pickco" data-cr="([^"]+)">)/g,(m,a,cr)=>a+`<div class="tr-top">${trustBadge(cr)}</div>`); return o };
-})();
-
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
@@ -4023,10 +3953,4 @@ a,.link{color:#1546C0}
 
 /* the map keeps its original look */
 .mapwrap,.mapbox2,#mapbox{--bg:#F2F3F5;--surface:#FFFFFF;--surface-2:#F6F4EE;--ink:#14213D;--muted:#5E6782;--line:#E1E4EA;--accent:#C49A45;--accent-soft:#F7EEDA;--on-accent:#14213D;--brand:#14275A;--brand-2:#0C1A3F;--on-brand:#FFFFFF;--g1:#F0D488;--g2:#BF9140;--gold:#996C14;--gold-soft:#F5EAD3}
-.tr-card{gap:14px!important}.tr-head{display:flex;align-items:center;gap:14px}.tr-head .grow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.tr-name{font-size:15px;color:#0A2463}.tr-ring{position:relative;flex:none;display:grid;place-items:center}.tr-ring svg{position:absolute;inset:0}.tr-ring b{font-size:24px;font-weight:700;color:#0A2463}
-.tr-list{display:flex;flex-direction:column;gap:12px}.tr-row{display:flex;flex-direction:column;gap:5px}.tr-row b small{color:#5A6B94;font-weight:500;font-size:11px}
-.tr-tip{display:flex;gap:8px;align-items:flex-start;background:#E8F0FF;border-radius:12px;padding:10px 12px;color:#0A2463;font-size:13px}.tr-tip svg{color:#1546C0;flex:none;margin-top:2px}
-.tr-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px}.tr-badge svg{width:13px;height:13px}
-.tr-top{display:flex;margin-bottom:6px}
 </style></body></html>
