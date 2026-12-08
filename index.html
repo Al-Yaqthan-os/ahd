@@ -3866,6 +3866,8 @@ const _ghK=SC['gov-home']; SC['gov-home']=()=>{ const o=_ghK(); const R={};
   Object.values(S.users||{}).forEach(u=>(u.apts||[]).forEach(a=>{ if(!a.reserved||!a.unit||!a.keyGot||a.own===2) return; const b=a.unit.split('-')[0]; if(S.done[b]>=100) R[b]=(R[b]||0)+1 }));
   const ks=Object.keys(R); if(!ks.length) return o;
   o.body=ks.map(b=>`<button class="nextap" data-go="gov-bldg" data-p="${b}"><span class="ap-d">${ic('doc',22)}</span><span class="grow"><small>ملكيات جاهزة للإصدار</small><b><span class="num">${R[b]}</span> ${R[b]>2?'ملاك':'مالك'} استلموا المفتاح</b><small>${PROJECTS[BLDG[b].p].name} · ${BLDG[b].name} · اكتمل البناء</small></span>${ic('next',16)}</button>`).join('')+o.body; return o };
+/* open straight on the login screen, no splash */
+SC.splash=()=>{ S.screen=S.role&&NAV[S.role]?NAV[S.role][0][0]:'login'; return SC[S.screen]() };
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
