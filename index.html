@@ -3599,6 +3599,26 @@ S.blog=S.blog||{}; S.blog.L=[
   {at:day(200),p:30,t:'اكتمال الهيكل الخرساني للطوابق الأولى',v:false}];
 S.seedK=1; save();
 })();
+/* ===================== trust examples: one company excellent, one under follow-up ===================== */
+(function(){
+if(S.seedT>=1) return;
+const crs=[...new Set(Object.values(PROJECTS).map(p=>p.cr))]; if(crs.length<3) return;
+const [mid,low,top]=crs; const bl=cr=>Object.keys(BLDG).filter(k=>PROJECTS[BLDG[k].p].cr===cr), pids=cr=>Object.keys(PROJECTS).filter(p=>PROJECTS[p].cr===cr);
+const inB=(cr,u)=>u&&bl(cr).includes(u.split('-')[0]);
+const day=k=>{ const d=new Date(); d.setDate(d.getDate()-k); return d.toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}) };
+S.blog=S.blog||{};
+/* excellent: every request answered, appointments kept, regular site updates */
+(S.reqs||[]).forEach(r=>{ if(inB(top,r.unit)&&r.st==='new'){ r.st='replied'; (r.thread=r.thread||[]).push({from:'dev',t:'تم الاطلاع، وفريقنا يتواصل معك خلال يومين.',at:day(1)}) } });
+(S.appts||[]).forEach(a=>{ if(pids(top).includes(a.pid)&&a.st==='proposed'){ a.st='booked'; delete a.prop } });
+bl(top).forEach(k=>{ if(S.done[k]>=100) return; const d=S.done[k]; S.blog[k]=[0,1,2,3,4].map(i=>({at:day(8+i*21),p:Math.max(0,d-i*6),t:['أعمال التشطيب الداخلي للطوابق العليا','تركيب التمديدات الكهربائية','صب سقف الطابق الأخير','اكتمال الجدران الخارجية','اكتمال الهيكل الخرساني'][i],v:false})) });
+/* under follow-up: owners waiting for replies, moved appointments, almost no site updates */
+const R=(S.reqs||[]).filter(r=>inB(low,r.unit)); R.forEach(r=>{ r.st='new'; r.thread=(r.thread||[]).filter(t=>t.from!=='dev') });
+const U=[]; bl(low).forEach(k=>{ for(let n=1;n<=20;n++) U.push(k+'-'+n) });
+['تأخر تحديث نسبة الإنجاز','استفسار عن موعد التسليم','ملاحظة على جودة اللياسة'].forEach((t,i)=>S.reqs.push({id:'REQ-'+(730100+i),by:'seed:'+U[i*3],name:'مالك',unit:U[i*3],type:'ask',title:t,st:'new',at:new Date().toISOString().slice(0,10),thread:[{from:'inv',t,at:day(9+i*4)}],seed:true}));
+(S.appts||[]).forEach(a=>{ if(pids(low).includes(a.pid)&&a.st==='booked'){ a.st='proposed'; a.prop={date:a.date,time:'13:00',why:'انشغال فريق الموقع'} } });
+bl(low).forEach(k=>{ S.blog[k]=[{at:day(95),p:S.done[k],t:'تحديث إنجاز من المطوّر',v:false}] });
+S.seedT=1; save();
+})();
 </script>
 <script>
 /* ===================== developer: companies → buildings → owners with paid / remaining ===================== */
@@ -3774,7 +3794,7 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 .own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
-const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','blog','waCfg'];
+const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','seedT','blog','waCfg'];
 let url='';
 try{ const q=new URLSearchParams(location.search).get('db'); if(q) localStorage.setItem('ahd-db',q); url=localStorage.getItem('ahd-db')||'' }catch(e){}
 url=(url||DB_DEFAULT).trim().replace(/\/+$/,'').replace(/\/?\.json$/,'');
