@@ -1965,9 +1965,7 @@ const logoBlock=(t,s)=>`<div class="auth-head"><div class="logo" style="width:60
 const otherLinks=cur=>`<div class="auth-links">${cur!=='login'?`<button class="linkbtn" data-go="login">${ic('user',16)} دخول المستثمرين</button>`:''}${cur!=='dev-login'?`<button class="linkbtn" data-go="dev-login">${ic('bldg',16)} دخول المطوّرين العقاريين</button>`:''}${cur!=='gov-login'?`<button class="linkbtn" data-go="gov-login">${ic('gov',16)} دخول موظفي وزارة الإسكان</button>`:''}</div>`;
 
 SC.login=()=>{const users=Object.entries(DIRECTORY).map(([d,n])=>['968'+d,{name:n}]);
- return shell(`${logoBlock('البيع على الخارطة','سجّل دخولك بهويتك الرقمية أو برقم هاتفك')}
- <button class="btn tq-btn" type="button" data-act="tqstart"><span class="tq-mark">${ic('shield',20)}</span>الدخول عبر ثقة<small>الهوية الرقمية الوطنية</small></button>
- <div class="or-line"><span>أو برقم الهاتف</span></div>
+ return shell(`${logoBlock('البيع على الخارطة','الدخول برقم الهاتف والتحقق الإلكتروني')}
  <form class="form" id="fInv" novalidate>
   <div class="field"><label for="ph">رقم الهاتف</label><div class="phone-in"><span class="num">+968</span><input class="input num" id="ph" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="9XXXXXXX"></div><span class="err" id="eph"></span></div>
   <div class="who" id="who" aria-live="polite" hidden></div>
@@ -2026,34 +2024,10 @@ function showWho(v){ return; /* the name is shown only after the OTP is verified
 }
 /* ---------- auth flow ---------- */
 const err=(id,m)=>{const e=document.getElementById(id);if(e)e.textContent=m||''};
-function startSession(sess){ if(sess.type==='investor'&&S.tqLink&&S.users[sess.id]){ S.users[sess.id].civil=S.tqLink; S.users[sess.id].theqa=true } S.tqLink=null; S.tq=null; S.session=sess; S.pending=null; S.hist=[]; applySession(); S.screen=NAV[S.role][0][0]; save(); render(true);
+function startSession(sess){ S.session=sess; S.pending=null; S.hist=[]; applySession(); S.screen=NAV[S.role][0][0]; save(); render(true);
   toast(sess.type==='investor'?`أهلاً ${S.users[sess.id].name.split(' ')[0]}`:`تم الدخول: ${sess.name}`); }
 function logout(to){ stopAuto(); S.session=null; S.pending=null; applySession(); S.hist=[]; S.param=null; S.screen=to||'login'; save(); render(true); }
 window.logout=logout;
-/* ---------- login with Theqa, the national digital identity ---------- */
-SC.theqa=()=>{ const t=S.tq||{st:'id'};
-  if(t.st==='wait') return shell(`${logoBlock('الدخول عبر ثقة','افتح تطبيق ثقة في جوالك ووافق على طلب الدخول')}
-   <div class="card tq-wait"><span class="small muted">تأكد أن الرقم الظاهر في التطبيق</span><b class="tq-num num">${t.n}</b><div class="tq-spin" aria-hidden="true"></div><span class="small muted">بانتظار موافقتك · الرقم المدني <span class="num">${esc(t.civil)}</span></span></div>
-   <button class="btn ghost" type="button" data-act="tqcancel">إلغاء</button>`);
-  if(t.st==='link') return shell(`${logoBlock('اربط هويتك بحسابك','تم التحقق من هويتك عبر ثقة. اربطها برقم هاتفك المسجّل في المنصة، مرة وحدة بس.')}
-   <form class="form" id="fInv" novalidate>
-  <div class="field"><label for="ph">رقم الهاتف</label><div class="phone-in"><span class="num">+968</span><input class="input num" id="ph" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="9XXXXXXX"></div><span class="err" id="eph"></span></div>
-  <div class="who" id="who" aria-live="polite" hidden></div>
-  <button class="btn primary" type="submit" id="invBtn">ربط وإرسال رمز التحقق</button>
- </form>
-   <button class="linkbtn" type="button" data-act="tqcancel">إلغاء</button>`);
-  return shell(`${logoBlock('الدخول عبر ثقة','اكتب رقمك المدني، ويوصلك طلب دخول على تطبيق ثقة')}
-   <div class="form"><div class="field"><label for="tqc">الرقم المدني</label><input class="input num" id="tqc" inputmode="numeric" maxlength="9" placeholder="الرقم المدني" value="${esc(t.civil||'')}"><span class="err" id="etq"></span></div>
-   <button class="btn primary" type="button" data-act="tqgo">متابعة</button></div>
-   <button class="linkbtn" type="button" data-go="login">${ic('back',16)} الدخول برقم الهاتف</button>`); };
-A.tqstart=()=>{ S.tq={st:'id'}; go('theqa') };
-A.tqcancel=()=>{ S.tq=null; S.tqLink=null; S.hist=[]; S.screen='login'; save(); render(true) };
-A.tqgo=()=>{ const c=digits((document.getElementById('tqc')||{}).value||''); if(!/^\d{6,9}$/.test(c)) return err('etq','اكتب الرقم المدني كما في البطاقة الشخصية');
-  S.tq={st:'wait',civil:c,n:String(10+Math.floor(Math.random()*90)),at:Date.now()}; save(); render(true);
-  clearTimeout(window._tqT); window._tqT=setTimeout(()=>{ const t=S.tq; if(!t||t.st!=='wait'||S.screen!=='theqa') return;
-    const hit=Object.entries(S.users||{}).find(([k,u])=>digits(u.civil||'')===t.civil&&!u.demo);
-    if(hit) return startSession({type:'investor',id:hit[0]});
-    S.tq={st:'link',civil:t.civil}; S.tqLink=t.civil; save(); render(true) },4200) };
 
 function bindAuth(){
   const f1=document.getElementById('fInv'); if(f1) f1.onsubmit=e=>{e.preventDefault(); const d=digits(document.getElementById('ph').value);
@@ -3873,13 +3847,7 @@ const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st===
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
   o.body+=`<div class="dbline ${st}"><i></i><span>${txt}</span></div>`; return o };
 })();
-</script><style id="ahd-blue">.hh-name b{font-size:20px!important;white-space:nowrap}.hh-logo>span{font-size:11.5px!important;color:#D6E3FF!important}.tq-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#0A2463!important;color:#fff!important;border:0!important;padding:14px!important;font-size:15.5px!important;flex-wrap:wrap}
-.tq-btn small{flex-basis:100%;text-align:center;font-weight:500;font-size:11.5px;color:#D6E3FF;margin-top:-6px}.tq-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.14);display:grid;place-items:center}
-.or-line{display:flex;align-items:center;gap:10px;color:#D6E3FF;font-size:12.5px;margin:4px 0}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
-.tq-wait{align-items:center!important;text-align:center;gap:10px!important;padding:22px 16px!important}.tq-num{font-size:44px;font-weight:700;color:#1546C0;letter-spacing:4px;line-height:1.1}
-.tq-spin{width:28px;height:28px;border-radius:50%;border:3px solid #E8F0FF;border-top-color:#1546C0;animation:tqs 0.9s linear infinite}@keyframes tqs{to{transform:rotate(360deg)}}
-.auth .linkbtn{align-self:center}
-/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
+</script><style id="ahd-blue">.hh-name b{font-size:20px!important;white-space:nowrap}.hh-logo>span{font-size:11.5px!important;color:#D6E3FF!important}/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
 :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
   --bg:#E9EEF8;--surface:#FFFFFF;--surface-2:#E8F0FF;--ink:#0A2463;--muted:#5A6B94;--line:#D3E0FA;
   --accent:#1546C0;--accent-soft:#E8F0FF;--on-accent:#FFFFFF;--brand:#1546C0;--brand-2:#0A2463;--on-brand:#FFFFFF;
