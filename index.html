@@ -1975,7 +1975,7 @@ SC.otp=()=>{const p=S.pending; if(!p) return SC.login();
   <button class="btn primary" type="submit">تحقق ودخول</button>
   <div class="between small"><button class="linkbtn" type="button" data-act="resend">إعادة إرسال الرمز</button><button class="linkbtn" type="button" data-go="${p.type==='developer'?'dev-login':'login'}">تغيير الرقم</button></div>
  </form>
- <div class="demo-note">نموذج أولي: يظهر الرمز في الرسالة النصية أعلى الشاشة.</div>`);
+ <button class="otp-show" type="button" data-act="otpfill"><span>رمز التحقق</span><b class="num">${p.code||'····'}</b><small>اضغط لإدخاله</small></button>`);
 };
 SC.register=()=>{const p=S.pending; if(!p) return SC.login();
  return shell(`${logoBlock('حساب مستثمر جديد',`تم التحقق من الرقم <span class="num">${esc(p.phoneFmt)}</span>`)}
@@ -2153,7 +2153,7 @@ const _reserve=A.reserve, _reg=A.register;
 Object.assign(A,{
   logout(){ logout() },
   quick(el){ const d=el.dataset.d; sendOTP({type:'investor',d,phoneFmt:fmtPhone(d)}); S.screen='otp'; save(); render(true) },
-  resend(){ const p=S.pending; if(!p) return; sendOTP(p); toast('أُرسل رمز جديد') },
+  resend(){ const p=S.pending; if(!p) return; sendOTP(p); const sb=document.querySelector('.otp-show b'); if(sb) sb.textContent=p.code; toast('أُرسل رمز جديد') },
   wipe(){ stopAuto(); try{localStorage.removeItem(KEY)}catch(e){} S=fresh(); S.v3=true; wire(); applySession(); S.screen='login'; render(true) },
   reset(){ A.wipe() },
   switch(){ logout('gov-login') },
@@ -2949,18 +2949,18 @@ function otpBanner(c){ const b=document.getElementById('banner'); if(!b) return;
   b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('show'),20000); b.onclick=()=>{ const o=document.getElementById('bkOtp'); if(o) o.value=c; b.classList.remove('show') } }
 window.secureOtp=({title,sub,purpose})=>new Promise(res=>{
   const code=String(Math.floor(100000+Math.random()*900000));
-  const ship=c=>{ S.lastOtp=c; setTimeout(()=>otpBanner(c),400) };
+  const ship=c=>{ S.lastOtp=c; setTimeout(()=>otpBanner(c),400); const sb=document.querySelector('.overlay .otp-show b'); if(sb) sb.textContent=c };
   ship(code);
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="sheet gut" role="dialog" aria-label="${title}"><div class="between"><b style="font-family:var(--f-display);font-size:17px">${title}</b><button class="iconbtn" data-x aria-label="إغلاق">✕</button></div>
    <div class="otp-bank"><span>${ic('lock',22)}</span><div><b>${sub}</b><small>أرسلنا رمزاً من 6 أرقام برسالة نصية إلى رقمك المسجّل لدى البنك</small></div></div>
    <div class="field"><label for="bkOtp">رمز التحقق</label><input class="input num otpin" id="bkOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"><span class="err" id="ebk"></span></div>
-   <button class="btn primary" data-ok>${ic('check',18)} تأكيد</button><button class="btn ghost sm" data-re>إعادة إرسال الرمز</button></div>`;
+   <button class="otp-show" type="button" data-fill><span>رمز التحقق</span><b class="num">${code}</b><small>اضغط لإدخاله</small></button><button class="btn primary" data-ok>${ic('check',18)} تأكيد</button><button class="btn ghost sm" data-re>إعادة إرسال الرمز</button></div>`;
   document.getElementById('phone').appendChild(ov); setTimeout(()=>ov.querySelector('#bkOtp').focus(),50);
   let cur=code;
   const done=v=>{ov.remove(); res(v)};
   ov.addEventListener('click',e=>{ e.stopPropagation();
-    if(e.target===ov||e.target.closest('[data-x]')) return done(false);
+    if(e.target===ov||e.target.closest('[data-x]')) return done(false); if(e.target.closest('[data-fill]')){ const i=ov.querySelector('#bkOtp'); i.value=S.lastOtp||code; i.focus(); return }
     if(e.target.closest('[data-re]')){ cur=String(Math.floor(100000+Math.random()*900000)); ship(cur); return toast('أرسلنا رمزاً جديداً') }
     if(e.target.closest('[data-ok]')){ const v=(ov.querySelector('#bkOtp').value||'').replace(/\D/g,''); if(v!==cur){ ov.querySelector('#ebk').textContent='الرمز غير صحيح'; return } done(true) } });
   ov.querySelector('#bkOtp').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); if(e.target.value===cur) setTimeout(()=>done(true),250) });
@@ -3860,12 +3860,13 @@ const _ghK=SC['gov-home']; SC['gov-home']=()=>{ const o=_ghK(); const R={};
   o.body=ks.map(b=>`<button class="nextap" data-go="gov-bldg" data-p="${b}"><span class="ap-d">${ic('doc',22)}</span><span class="grow"><small>ملكيات جاهزة للإصدار</small><b><span class="num">${R[b]}</span> ${R[b]>2?'ملاك':'مالك'} استلموا المفتاح</b><small>${PROJECTS[BLDG[b].p].name} · ${BLDG[b].name} · اكتمل البناء</small></span>${ic('next',16)}</button>`).join('')+o.body; return o };
 /* open straight on the login screen, no splash */
 SC.splash=()=>{ S.screen=S.role&&NAV[S.role]?NAV[S.role][0][0]:'login'; return SC[S.screen]() };
+A.otpfill=()=>{ const o=document.getElementById('otp'); if(o&&S.pending){ o.value=S.pending.code; o.dispatchEvent(new Event('input')) } };
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
   o.body+=`<div class="dbline ${st}"><i></i><span>${txt}</span></div>`; return o };
 })();
-</script><style id="ahd-blue">.hh-name b{font-size:20px!important;white-space:nowrap}.hh-logo>span{font-size:11.5px!important;color:#D6E3FF!important}.tq-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#0A2463!important;color:#fff!important;border:0!important;padding:14px!important;font-size:15.5px!important;flex-wrap:wrap}
+</script><style id="ahd-blue">.otp-show{display:flex;align-items:center;gap:10px;width:100%;border:1px dashed #9DB8EE;background:#E8F0FF;border-radius:14px;padding:12px 14px;font:inherit;color:#0A2463;cursor:pointer;text-align:start}.otp-show span{font-size:13px;color:#5A6B94}.otp-show b{font-size:22px;letter-spacing:6px;color:#1546C0;flex:1;text-align:center}.otp-show small{font-size:11.5px;color:#5A6B94}.hh-name b{font-size:20px!important;white-space:nowrap}.hh-logo>span{font-size:11.5px!important;color:#D6E3FF!important}.tq-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#0A2463!important;color:#fff!important;border:0!important;padding:14px!important;font-size:15.5px!important;flex-wrap:wrap}
 .tq-btn small{flex-basis:100%;text-align:center;font-weight:500;font-size:11.5px;color:#D6E3FF;margin-top:-6px}.tq-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.14);display:grid;place-items:center}
 .or-line{display:flex;align-items:center;gap:10px;color:#D6E3FF;font-size:12.5px;margin:4px 0}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
 .tq-wait{align-items:center!important;text-align:center;gap:10px!important;padding:22px 16px!important}.tq-num{font-size:44px;font-weight:700;color:#1546C0;letter-spacing:4px;line-height:1.1}
