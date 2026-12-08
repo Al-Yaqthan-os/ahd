@@ -1949,17 +1949,9 @@ let st;
 function showSMS(code,to){
   const b=document.getElementById('banner');
   b.innerHTML=`<span class="wi" style="background:var(--info)">${ic('lock',18)}</span><span style="flex:1;min-width:0"><span class="t"><b>رسالة نصية · على الخارطة</b><span>الآن</span></span><p>رمز التحقق للدخول: <b class="num" style="font-size:15px;letter-spacing:2px">${code}</b> · لا تشارك الرمز مع أحد. (${esc(to)})</p></span>`;
-  b.classList.add('show'); clearTimeout(st); st=setTimeout(()=>b.classList.remove('show'),7000);
+  b.classList.add('show'); clearTimeout(st); st=setTimeout(()=>b.classList.remove('show'),20000); b.onclick=()=>{ const o=document.getElementById('otp'); if(o){ o.value=code; o.dispatchEvent(new Event('input')) } b.classList.remove('show') };
 }
-function sendOTP(p){
-  p.code=String(Math.floor(1000+Math.random()*9000)); p.at=Date.now(); S.pending=p; save();
-  if(!digits(p.phoneFmt).endsWith(((S.waCfg&&S.waCfg.to)||WA_TO).slice(3))) return showSMS(p.code,p.phoneFmt);
-  { // the owner's number gets the code on WhatsApp only; the on-screen code appears only if sending is blocked
-    try{fetch('https://api.callmebot.com/whatsapp.php?phone='+((S.waCfg&&S.waCfg.to)||WA_TO)+'&text='+encodeURIComponent('🔐 البيع على الخارطة\nرمز التحقق للدخول: '+p.code)+'&apikey='+((S.waCfg&&S.waCfg.key)||WA_KEY),{mode:'no-cors'}).catch(()=>showSMS(p.code,p.phoneFmt))}catch(e){showSMS(p.code,p.phoneFmt)}
-  }
-}
-
-/* ---------- auth screens ---------- */
+function sendOTP(p){   p.code=String(Math.floor(1000+Math.random()*9000)); p.at=Date.now(); S.pending=p; save();   setTimeout(()=>showSMS(p.code,p.phoneFmt),400); }  /* ---------- auth screens ---------- */
 const shell=(inner)=>({bare:true,body:`<div class="scroll gut auth" style="background:var(--surface)">${inner}</div>`});
 const logoBlock=(t,s)=>`<div class="auth-head"><div class="logo" style="width:60px;height:60px;border-radius:18px">${ic('shield',32)}</div><h1>${t}</h1><div class="muted small">${s}</div></div>`;
 const otherLinks=cur=>`<div class="auth-links">${cur!=='login'?`<button class="linkbtn" data-go="login">${ic('user',16)} دخول المستثمرين</button>`:''}${cur!=='dev-login'?`<button class="linkbtn" data-go="dev-login">${ic('bldg',16)} دخول المطوّرين العقاريين</button>`:''}${cur!=='gov-login'?`<button class="linkbtn" data-go="gov-login">${ic('gov',16)} دخول موظفي وزارة الإسكان</button>`:''}</div>`;
@@ -2954,14 +2946,14 @@ const cardFace=(c,big)=>`<div class="ccard b-${c.brand||'none'} ${big?'big':''}"
 /* bank verification step (3-D Secure style): the code arrives on WhatsApp */
 function otpBanner(c){ const b=document.getElementById('banner'); if(!b) return;
   b.innerHTML=`<span class="wi" style="background:var(--info)">${ic('lock',18)}</span><span style="flex:1;min-width:0"><span class="t"><b>رسالة نصية · البنك</b><span>الآن</span></span><p>رمز التحقق: <b class="num" style="font-size:15px;letter-spacing:2px">${c}</b></p></span>`;
-  b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('show'),9000) }
+  b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('show'),20000); b.onclick=()=>{ const o=document.getElementById('bkOtp'); if(o) o.value=c; b.classList.remove('show') } }
 window.secureOtp=({title,sub,purpose})=>new Promise(res=>{
   const code=String(Math.floor(100000+Math.random()*900000));
-  const ship=c=>{ S.lastOtp=c; sendWA.direct(`🔐 رمز التحقق من البنك: ${c}\n\nلـ ${purpose} عبر البيع على الخارطة.\nلا تشارك هذا الرمز مع أي شخص.`).then(ok=>{ if(!ok) otpBanner(c) }) };
+  const ship=c=>{ S.lastOtp=c; setTimeout(()=>otpBanner(c),400) };
   ship(code);
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="sheet gut" role="dialog" aria-label="${title}"><div class="between"><b style="font-family:var(--f-display);font-size:17px">${title}</b><button class="iconbtn" data-x aria-label="إغلاق">✕</button></div>
-   <div class="otp-bank"><span>${ic('lock',22)}</span><div><b>${sub}</b><small>أرسلنا رمزاً من 6 أرقام إلى واتساب رقمك المسجّل لدى البنك</small></div></div>
+   <div class="otp-bank"><span>${ic('lock',22)}</span><div><b>${sub}</b><small>أرسلنا رمزاً من 6 أرقام برسالة نصية إلى رقمك المسجّل لدى البنك</small></div></div>
    <div class="field"><label for="bkOtp">رمز التحقق</label><input class="input num otpin" id="bkOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"><span class="err" id="ebk"></span></div>
    <button class="btn primary" data-ok>${ic('check',18)} تأكيد</button><button class="btn ghost sm" data-re>إعادة إرسال الرمز</button></div>`;
   document.getElementById('phone').appendChild(ov); setTimeout(()=>ov.querySelector('#bkOtp').focus(),50);
@@ -2990,7 +2982,7 @@ SC['card-add']=()=>({title:'إضافة بطاقة',body:`
    <div class="field"><label for="ccvv">CVV</label><input class="input num" id="ccvv" inputmode="numeric" autocomplete="cc-csc" dir="ltr" maxlength="4" placeholder="•••"><span class="err" id="eccvv"></span></div></div>
    <label class="row small"><input type="checkbox" id="cdef" checked> اجعلها البطاقة الافتراضية للأقساط</label>
    <button class="btn primary" type="submit">${ic('lock',18)} حفظ البطاقة</button></form>
-  <div class="secnote">${ic('lock',16)}<span>تتحقق من البطاقة مع البنك برمز يوصلك على واتساب.</span></div>`});
+  <div class="secnote">${ic('lock',16)}<span>تتحقق من البطاقة مع البنك برمز يوصلك برسالة نصية.</span></div>`});
 
 function readCard(){ const g=id=>document.getElementById(id); if(!g('cnum')) return null;
   const n=g('cnum').value.replace(/\D/g,''), name=g('cname').value.trim().toUpperCase(), exp=g('cexp').value, cvv=g('ccvv').value.replace(/\D/g,'');
