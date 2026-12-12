@@ -972,7 +972,8 @@ function myB(){const s=S.session; if(s&&s.type==='developer') return Object.valu
 const TYPE={1:[38500,165,'3 غرف نوم',3],2:[30000,128,'غرفتا نوم',2],3:[30000,128,'غرفتا نوم',2],4:[22500,85,'غرفة نوم واحدة',1]};
 const typeOf=n=>TYPE[((n-1)%4)+1];
 const FURN={1:3200,2:4500,3:6200};
-const priceOf=(id,f)=>{const [b,n]=id.split('-');const o=S&&S.inv&&S.inv[id];return (o&&o.p?o.p:Math.round(typeOf(+n)[0]*(BLDG[b]?BLDG[b].k:1)*((S&&S.bm&&S.bm[b])||1)/100)*100)+(f==='furn'?FURN[typeOf(+n)[3]]:0)};
+const priceOf=(id,f)=>{const v=_priceBase(id,f), k=window.catK?catK():1; return k===1?v:Math.round(v*k/100)*100};
+const _priceBase=window._priceBase=(id,f)=>{const [b,n]=id.split('-');const o=S&&S.inv&&S.inv[id];return (o&&o.p?o.p:Math.round(typeOf(+n)[0]*(BLDG[b]?BLDG[b].k:1)*((S&&S.bm&&S.bm[b])||1)/100)*100)+(f==='furn'?FURN[typeOf(+n)[3]]:0)};
 const downOf=p=>Math.round(p/3/100)*100;
 function baseSt(b,n){
   if(b==='A'&&n===7) return 'avail';
@@ -3890,6 +3891,24 @@ const _h=SC['inv-home']; SC['inv-home']=()=>{ const o=_h(); const blk=devsBlock(
   const m=o.body.indexOf('الخدمات الرئيسية'), i=m>0?o.body.lastIndexOf('<div class="sec"',m):-1; o.body=i>=0?o.body.slice(0,i)+blk+o.body.slice(i):o.body+blk; return o };
 })();
 
+/* ---------- buyer category: eligible citizen, citizen, non-Omani each pay a different price ---------- */
+(function(){
+window.CAT={elig:{t:'مواطن مستحق',d:'مستحق للدعم السكني حسب سجلات الوزارة',k:.85,c:'c-green'},cit:{t:'مواطن غير مستحق',d:'عُماني غير مدرج في سجل الاستحقاق',k:1,c:'c-info'},for:{t:'غير عُماني',d:'مقيم أو مستثمر أجنبي',k:1.15,c:'c-gold'}};
+const DEF={'96899698666':'elig','96899554230':'cit'};
+window.catOf=uk=>{ const u=S.users&&S.users[uk]; if(u&&CAT[u.cat]) return u.cat; if(DEF[uk]) return DEF[uk]; const h=[...String(uk)].reduce((a,c)=>a+c.charCodeAt(0),0)%3; return ['elig','cit','for'][h] };
+window.catK=()=>S.role==='investor'||S.as?CAT[catOf(S.as)].k:1;
+const tierTable=id=>{ const mine=catOf(S.as), base=window._priceBase(id,'bare');
+  return `<div class="card ct-card"><div class="between"><h2>السعر حسب فئة المشتري</h2>${chip('فئتك: '+CAT[mine].t,CAT[mine].c)}</div>
+   ${Object.entries(CAT).map(([k,c])=>`<div class="ct-row ${k===mine?'on':''}"><span class="grow"><b>${c.t}</b><small>${c.d}</small></span><b class="num">${fmt(Math.round(base*c.k/100)*100)}</b></div>`).join('')}
+   <span class="small muted">الأسعار بدون أثاث. تتحقق الوزارة من الفئة عند اعتماد العقد.</span></div>` };
+const _u=SC.unit; SC.unit=()=>{ const o=_u(); if(S.role!=='investor') return o; const id=S.param||'A-7', t=tierTable(id), i=o.body.indexOf('</figure>');
+  o.body=i>=0?o.body.slice(0,i+9)+t+o.body.slice(i+9):t+o.body; return o };
+const _pf=SC.profile; SC.profile=()=>{ const o=_pf(); if(S.role!=='investor') return o; const mine=catOf(S.as);
+  o.body=`<div class="card ct-card"><div class="between"><h2>فئة المشتري</h2>${chip(CAT[mine].t,CAT[mine].c)}</div><span class="small muted">تحدد الفئة سعر الشقة لك. تتحقق منها وزارة الإسكان عند اعتماد العقد.</span>
+   <div class="ct-pick">${Object.entries(CAT).map(([k,c])=>`<button class="${k===mine?'on':''}" data-act="setcat" data-c="${k}"><b>${c.t}</b><small>${c.k<1?'خصم '+Math.round((1-c.k)*100)+'%':c.k>1?'+'+Math.round((c.k-1)*100)+'%':'السعر الأساسي'}</small></button>`).join('')}</div></div>`+o.body; return o };
+A.setcat=el=>{ const u=S.users[S.as]; if(!u) return; u.cat=el.dataset.c; save(); render(); toast('صارت الأسعار حسب فئة: '+CAT[u.cat].t) };
+})();
+
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
@@ -4008,4 +4027,8 @@ a,.link{color:#1546C0}
 .dv-row b{display:block;font-size:14.5px;color:#0A2463}.dv-row small{color:#5A6B94;font-size:12px}.dv-row svg{color:#7C8DB4}
 .dv-logo{width:42px;height:42px;border-radius:12px;background:#E8F0FF;color:#1546C0;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}.dv-logo.lg{width:56px;height:56px;font-size:24px;border-radius:16px;background:#1546C0;color:#fff}
 .dv-head{gap:12px!important}.dv-head h2{font-size:16.5px}
+.ct-card{gap:10px!important}.ct-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}.ct-row small{display:block;color:#5A6B94;font-size:11.5px}.ct-row b{color:#0A2463}
+.ct-row>b{white-space:nowrap}.ct-row.on{background:#E8F0FF;border-color:#1546C0}.ct-row.on>b{color:#1546C0}
+.ct-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ct-pick button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;color:#0A2463;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}.ct-pick button b{font-size:12.5px}.ct-pick small{font-size:11px;color:#5A6B94}
+.ct-pick button.on{background:#1546C0;border-color:#1546C0;color:#fff}.ct-pick button.on small{color:#D6E3FF}
 </style></body></html>
