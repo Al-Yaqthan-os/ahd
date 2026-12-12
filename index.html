@@ -3886,9 +3886,17 @@ SC.developer=()=>{ const d=devList().find(x=>x.cr===S.param)||devList()[0], st=d
    ${inf.about?`<p class="small" style="margin:0;line-height:1.8">${inf.about}</p>`:''}
    <div class="grid3"><div class="fact"><span class="label">المشاريع</span><b class="num">${d.pids.length}</b></div><div class="fact"><span class="label">المباني</span><b class="num">${st.b}</b></div><div class="fact"><span class="label">شقق متاحة</span><b class="num">${st.av}</b></div></div>
    <div class="row small muted">${ic('pin',16)}<span>${inf.hq||''}</span></div>${chip('مرخّص من وزارة الإسكان والتخطيط العمراني','c-green')}</div>
-   <div class="sec">مشاريع ${short(d.name)}</div>${cards.join('')}`} };
+   <div class="sec">خدمات ${short(d.name)}</div>
+   <div class="svc3 dv-svc">
+    <button class="svc on" data-act="dvproj"><span class="svc-i">${ic('bldg',30)}</span><b>المشاريع</b></button>
+    <button class="svc" data-go="book" data-p="${firstAvail(d)}"><span class="svc-i">${ic('cal',30)}</span><b>حجز موعد معاينة</b></button>
+    <button class="svc" data-go="${S.reserved?'payments':'buildings'}" data-p="${PROJECTS[d.pids[0]].b[0]}"><span class="svc-i">${ic('wallet',30)}</span><b>خطط السداد</b></button></div>
+   <div class="sec" id="dvProj">مشاريع ${short(d.name)}</div>${cards.join('')}`} };
+const firstAvail=d=>{ for(const pid of d.pids) for(const b of PROJECTS[pid].b) for(let n=1;n<=20;n++) if(unitSt(b,n)==='avail') return b+'-'+n; return PROJECTS[d.pids[0]].b[0]+'-1' };
+A.dvproj=()=>{ const e=document.getElementById('dvProj'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}) };
 const _h=SC['inv-home']; SC['inv-home']=()=>{ const o=_h(); const blk=devsBlock();
-  const m=o.body.indexOf('الخدمات الرئيسية'), i=m>0?o.body.lastIndexOf('<div class="sec"',m):-1; o.body=i>=0?o.body.slice(0,i)+blk+o.body.slice(i):o.body+blk; return o };
+  const m=o.body.indexOf('الخدمات الرئيسية'), i=m>0?o.body.lastIndexOf('<div class="sec"',m):-1, j=i>=0?o.body.indexOf('<div class="sumcard"',i):-1;
+  o.body=i>=0&&j>i?o.body.slice(0,i)+blk+o.body.slice(j):i>=0?o.body.slice(0,i)+blk+o.body.slice(i):o.body+blk; return o };
 })();
 
 /* ---------- buyer category: eligible citizen, citizen, non-Omani each pay a different price ---------- */
@@ -3914,7 +3922,7 @@ const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st===
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
   o.body+=`<div class="dbline ${st}"><i></i><span>${txt}</span></div>`; return o };
 })();
-</script><style id="ahd-blue">/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
+</script><style id="ahd-blue">.dv-svc{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important}.dv-svc .svc{min-height:0!important;padding:14px 6px 12px!important}.dv-svc .svc b{font-size:12.5px!important;line-height:1.4}/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
 :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
   --bg:#E9EEF8;--surface:#FFFFFF;--surface-2:#E8F0FF;--ink:#0A2463;--muted:#5A6B94;--line:#D3E0FA;
   --accent:#1546C0;--accent-soft:#E8F0FF;--on-accent:#FFFFFF;--brand:#1546C0;--brand-2:#0A2463;--on-brand:#FFFFFF;
