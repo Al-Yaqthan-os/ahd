@@ -959,7 +959,9 @@ const PROJECTS={
  khd:{name:'مجمع روابي الخوض',loc:'الخوض، السيب',area:'السيب',dev:'شركة الساحل للاستثمار العقاري',cr:'2345678',b:['D','E','F'],k:.86,hand:'الربع الثاني 2028',permit:'MHUP-OP-2026-0219',x:64,y:62},
  shc:{name:'أبراج مدينة السلطان هيثم',loc:'مدينة السلطان هيثم، السيب',area:'السيب',dev:'المدار للتطوير العمراني',cr:'3456789',b:['G','H','I'],k:1.12,hand:'الربع الأول 2028',permit:'MHUP-OP-2026-0342',x:46,y:48},
  mwl:{name:'مساكن الموالح الذكية',loc:'الموالح، السيب',area:'السيب',dev:'شركة الرؤية للتطوير العقاري',cr:'1234567',b:['J','K','L'],k:.93,hand:'جاهز للتسليم 2026',permit:'MHUP-OP-2024-0877',x:72,y:40},
- brk:{name:'شرفات بركاء',loc:'بركاء، جنوب الباطنة',area:'بركاء',dev:'شركة الساحل للاستثمار العقاري',cr:'2345678',b:['M','N','O'],k:.78,hand:'الربع الثالث 2029',permit:'MHUP-OP-2026-0519',x:16,y:36}
+ brk:{name:'شرفات بركاء',loc:'بركاء، جنوب الباطنة',area:'بركاء',dev:'شركة الساحل للاستثمار العقاري',cr:'2345678',b:['M','N','O'],k:.78,hand:'الربع الثالث 2029',permit:'MHUP-OP-2026-0519',x:16,y:36},
+ azb:{name:'مرتفعات العذيبة',loc:'العذيبة، بوشر',area:'مسقط',dev:'شركة دار الأفق للتطوير العقاري',cr:'4567890',b:['P','Q'],k:1.05,hand:'الربع الثالث 2028',permit:'MHUP-OP-2026-0611',x:60,y:50},
+ amr:{name:'واحة العامرات',loc:'العامرات، مسقط',area:'مسقط',dev:'شركة الجبل الأخضر للاستثمار العقاري',cr:'5678901',b:['R'],k:.82,hand:'الربع الأول 2028',permit:'MHUP-OP-2026-0702',x:70,y:60}
 };
 const BLDG={};Object.entries(PROJECTS).forEach(([p,o])=>o.b.forEach((l,i)=>BLDG[l]={name:'المبنى '+'ABCDEFGH'[i],sub:'5 طوابق · 20 شقة',p,k:o.k}));
 const projOf=id=>PROJECTS[BLDG[String(id||'A').split('-')[0]].p];
@@ -982,7 +984,7 @@ function baseSt(b,n){
 const KEY='daman-v2';
 const fresh=()=>({screen:'splash',role:null,hist:[],param:null,bldg:'A',
   unit:null,reserved:false,signed:false,contractOk:false,downPaid:false,mandate:false,months:0,txns:[],
-  done:{A:62,B:48,C:21,D:35,E:30,F:12,G:74,H:66,I:58,J:96,K:92,L:100,M:8,N:5,O:0},own:0,deed:null,deedDate:null,auto:false,lastApi:null,
+  done:{A:62,B:48,C:21,D:35,E:30,F:12,G:74,H:66,I:58,J:96,K:92,L:100,M:8,N:5,O:0,P:44,Q:27,R:58},own:0,deed:null,deedDate:null,auto:false,lastApi:null,
   wa:[],waSeen:0,
   notifs:[{to:['gov'],t:'شكوى: طلب جدول التسليم',b:'مشترٍ في المبنى C يطلب الجدول الزمني للتسليم (بيانات تجريبية).',d:'أمس',r:{}},
           {to:['developer'],t:'اعتماد تحديث البناء',b:'اعتمدت الوزارة تقرير إنجاز المبنى A لشهر أكتوبر.',d:'1 نوفمبر',r:{}}]});
@@ -1514,7 +1516,7 @@ function ctex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w
 /* ---------- the project: three real-style buildings ---------- */
 const xOf=l=>{const bs=PROJECTS[BLDG[l].p].b;return bs.length===1?0:[-25,0,25][bs.indexOf(l)]};
 const NAMES={A:'الريّان',B:'النسيم',C:'الصخرة',D:'الوادي',E:'الفلج',F:'السدر',G:'المدار',H:'الأفق',I:'الواحة',J:'اللبان',K:'البحر',L:'الجبل',M:'الشاطئ',N:'النخيل',O:'القلعة'};
-const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani'};
+const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani'};
 const STYLES={luxe:'برج سكني فاخر: إطار حجري فاتح، شرفات زجاجية بأحواض زرع، كاسرات خشبية، وسطح بمظلة',luxetall:'البرج الرئيسي: مدخل زجاجي بارتفاع طابقين بأعمدة حجرية، واجهة زجاجية وسطية، وتاج علوي مضيء',modern:'تصميم معاصر: جناح مكسو بالخشب بنوافذ شبكية، وجناح أبيض بزاوية منحنية وشرفات زجاجية ملتفّة، وطابق أرضي داكن للمحلات',omani:'طراز عُماني حديث: أقواس عميقة، مشربيات، أبراج زاوية وشُرفات مسنّنة',coastal:'طراز ساحلي معاصر: شرفات بيضاء ممتدة، زجاج من الأرض للسقف، وكاسرات شمس خشبية',terrace:'طراز جبلي متدرّج: حجر رملي، نوافذ عميقة بإطارات خشبية، وتراسات مزروعة'};
 const STC={avail:0x3FA35B,res:0xE8A530,sold:0xC0423F,mine:0x2F72C4};
 let BS=null; const BSS={};
@@ -1930,7 +1932,7 @@ delete NAV.cbo; delete ROLE.cbo;
 
 /* load / migrate */
 if(!S.v3){ S=fresh(); S.v3=true; }
-wire();
+wire(); Object.entries({P:44,Q:27,R:58}).forEach(([k,v])=>{ if(S.done&&S.done[k]==null) S.done[k]=v });
 Object.values(S.users).forEach(u=>{ if(!u.apts){u.apts=[u.j||blankJ()];u.cur=0;delete u.j} u.apts=u.apts.filter(a=>!a.unit||BLDG[a.unit.split('-')[0]]); if(!u.apts.length) u.apts=[blankJ()]; if(!(u.cur<u.apts.length)) u.cur=0 });
 function applySession(){ const s=S.session;
   if(!s){S.role=null;S.as=null;return}
@@ -2018,7 +2020,7 @@ function showWho(v){ return; /* the name is shown only after the OTP is verified
 }
 /* ---------- auth flow ---------- */
 const err=(id,m)=>{const e=document.getElementById(id);if(e)e.textContent=m||''};
-function startSession(sess){ if(sess.type==='investor'&&S.tqLink&&S.users[sess.id]){ S.users[sess.id].civil=S.tqLink; S.users[sess.id].theqa=true } S.tqLink=null; S.tq=null; S.session=sess; S.pending=null; S.hist=[]; applySession(); S.screen=NAV[S.role][0][0]; save(); render(true);
+function startSession(sess){ try{document.getElementById('banner').classList.remove('show')}catch(_){} if(sess.type==='investor'&&S.tqLink&&S.users[sess.id]){ S.users[sess.id].civil=S.tqLink; S.users[sess.id].theqa=true } S.tqLink=null; S.tq=null; S.session=sess; S.pending=null; S.hist=[]; applySession(); S.screen=NAV[S.role][0][0]; save(); render(true);
   toast(sess.type==='investor'?`أهلاً ${S.users[sess.id].name.split(' ')[0]}`:`تم الدخول: ${sess.name}`); }
 function logout(to){ stopAuto(); S.session=null; S.pending=null; applySession(); S.hist=[]; S.param=null; S.screen=to||'login'; save(); render(true); }
 window.logout=logout;
@@ -2323,7 +2325,7 @@ const _month=A.month; A.month=()=>{ const r=debitOnce(); save(); render(); if(r&
 <script>
 /* ===================== projects across Muscat, Seeb and Barka ===================== */
 (function(){
-const STY={A:'omani',B:'coastal',C:'terrace',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani'};
+const STY={A:'omani',B:'coastal',C:'terrace',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani'};
 const COL={luxe:['#E8DECD','#34373C'],luxetall:['#E8DECD','#34373C'],modern:['#F1F2F0','#8B5E3C'],omani:['#F4EFE6','#E3D7C2'],coastal:['#F7F7F4','#9FC1CF'],terrace:['#D8BC90','#B99A6E']};
 const stats=pid=>{const p=PROJECTS[pid];let av=0,tot=0;p.b.forEach(l=>{av+=countSt(l,'avail');tot+=20});
   return {av,tot,from:Math.min(...p.b.map(l=>priceOf(l+'-4','bare'))),done:Math.round(p.b.reduce((a,l)=>a+S.done[l],0)/p.b.length)}};
@@ -2363,7 +2365,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 <script>
 /* ===================== navy & gold home screen ===================== */
 (function(){
-const BADGE={khw:['الأكثر طلباً','hot'],khd:['جديد','new'],shc:['حصري','vip'],mwl:['جاهز للتسليم','ready'],brk:['أسعار مميزة','deal']};
+const BADGE={khw:['الأكثر طلباً','hot'],khd:['جديد','new'],shc:['حصري','vip'],mwl:['جاهز للتسليم','ready'],brk:['أسعار مميزة','deal'],azb:['إطلاق جديد','new'],amr:['سكن ميسّر','deal']};
 const SLIDES=[['مرحباً بك','اكتشف المشاريع العقارية المتاحة لك'],['شقتك محمية حتى التسليم','وزارة الإسكان تسجّل كل دفعة على عقدك'],['ادفع بالطريقة اللي تناسبك','خصم مباشر، استقطاع من الراتب، أو سداد يدوي']];
 const heroArt=`<svg class="hh-art" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14275A"/><stop offset=".45" stop-color="#4B4F86"/><stop offset=".75" stop-color="#C98A6B"/><stop offset="1" stop-color="#F3C27A"/></linearGradient>
@@ -3676,7 +3678,7 @@ const HILLS=[[[58.50,23.60],[58.53,23.575],[58.57,23.59],[58.60,23.565],[58.63,2
 const URB=[[58.15,23.665,8],[58.24,23.63,7],[58.42,23.598,9],[58.53,23.605,6],[57.89,23.68,5]];
 const PLACES=[['السيب',58.19,23.676,-1.1],['مطار مسقط الدولي',58.284,23.588,2.6],['القرم',58.48,23.612,-1.1],['مسقط',58.59,23.608,-1.1],['بركاء',57.885,23.704,-1.1]];
 const LOFF={shc:[-6,-9.6],khd:[-6,4.6],mwl:[4,-9.6]};
-const PINS={khw:[58.43,23.592],khd:[58.17,23.612],shc:[58.115,23.638],mwl:[58.25,23.602],brk:[57.895,23.676]};
+const PINS={khw:[58.43,23.592],khd:[58.17,23.612],shc:[58.115,23.638],mwl:[58.25,23.602],brk:[57.895,23.676],azb:[58.37,23.572],amr:[58.46,23.54]};
 const VB0=[3,-2,68,46];
 
 function svg(){ const area=S.area||'all', sel=S.mapSel;
@@ -3861,18 +3863,39 @@ const _ghK=SC['gov-home']; SC['gov-home']=()=>{ const o=_ghK(); const R={};
 /* open straight on the login screen, no splash */
 SC.splash=()=>{ S.screen=S.role&&NAV[S.role]?NAV[S.role][0][0]:'login'; return SC[S.screen]() };
 A.otpfill=()=>{ const o=document.getElementById('otp'); if(o&&S.pending){ o.value=S.pending.code; o.dispatchEvent(new Event('input')) } };
+/* ---------- developers: the investor starts from the company, then its projects ---------- */
+(function(){
+const DINFO={
+ '1234567':{since:2009,hq:'الخوير، مسقط',about:'مشاريع سكنية متوسطة الحجم في مسقط، وتسليم مشروعين سابقين في موعدهما.'},
+ '2345678':{since:2012,hq:'السيب، مسقط',about:'مجمعات سكنية للعائلات في السيب والباطنة، بأسعار تبدأ من فئة الشقق الصغيرة.'},
+ '3456789':{since:2006,hq:'مدينة السلطان هيثم',about:'أبراج سكنية بتشطيب عالٍ ضمن المخطط العمراني لمدينة السلطان هيثم.'},
+ '4567890':{since:2016,hq:'بوشر، مسقط',about:'مبانٍ سكنية صغيرة بإطلالات مفتوحة قريبة من الخدمات والطرق الرئيسية.'},
+ '5678901':{since:2019,hq:'العامرات، مسقط',about:'سكن ميسّر للأسر الشابة في العامرات، بمساحات عملية وخطط سداد مرنة.'}};
+const devList=()=>{ const m={}; Object.entries(PROJECTS).forEach(([pid,p])=>{ (m[p.cr]=m[p.cr]||{cr:p.cr,name:p.dev,pids:[]}).pids.push(pid) }); return Object.values(m) };
+const avail=b=>{ let c=0; for(let n=1;n<=20;n++) if(unitSt(b,n)==='avail') c++; return c };
+const dStats=d=>{ const B=d.pids.flatMap(p=>PROJECTS[p].b); return {b:B.length,av:B.reduce((a,b)=>a+avail(b),0),done:Math.round(B.reduce((a,b)=>a+(S.done[b]||0),0)/(B.length||1))} };
+const short=n=>n.replace(/^شركة\s+/,'');
+const ini=n=>{ const w=short(n).replace(/^ال/,''); return w.trim()[0]||'م' };
+const devRow=d=>{ const st=dStats(d); return `<button class="dv-row" data-go="developer" data-p="${d.cr}"><span class="dv-logo">${ini(d.name)}</span><span class="grow"><b>${short(d.name)}</b><small><span class="num">${d.pids.length}</span> ${d.pids.length>1?'مشاريع':'مشروع'} · <span class="num">${st.av}</span> شقة متاحة</small></span>${ic('next',16)}</button>` };
+window.devsBlock=()=>`<div class="between"><div class="sec" style="margin:0">المطوّرون العقاريون</div><span class="small muted">مرخّصون من الوزارة</span></div><div class="card dv-list">${devList().map(devRow).join('')}</div>`;
+SC.developer=()=>{ const d=devList().find(x=>x.cr===S.param)||devList()[0], st=dStats(d), inf=DINFO[d.cr]||{};
+  const saved=S.area; S.area='all'; const pb=SC.projects().body; S.area=saved;
+  const cards=pb.split('<div class="card flushp"').slice(1).map(x=>'<div class="card flushp"'+x.split('<div class="demo-note">')[0]).filter(c=>d.pids.some(pid=>c.includes(`data-p="${PROJECTS[pid].b[0]}"`)));
+  return {title:short(d.name),body:`<div class="card dv-head"><div class="row"><span class="dv-logo lg">${ini(d.name)}</span><div class="grow"><h2>${d.name}</h2><span class="small muted">السجل التجاري <span class="num">${d.cr}</span>${inf.since?` · منذ <span class="num">${inf.since}</span>`:''}</span></div></div>
+   ${inf.about?`<p class="small" style="margin:0;line-height:1.8">${inf.about}</p>`:''}
+   <div class="grid3"><div class="fact"><span class="label">المشاريع</span><b class="num">${d.pids.length}</b></div><div class="fact"><span class="label">المباني</span><b class="num">${st.b}</b></div><div class="fact"><span class="label">شقق متاحة</span><b class="num">${st.av}</b></div></div>
+   <div class="row small muted">${ic('pin',16)}<span>${inf.hq||''}</span></div>${chip('مرخّص من وزارة الإسكان والتخطيط العمراني','c-green')}</div>
+   <div class="sec">مشاريع ${short(d.name)}</div>${cards.join('')}`} };
+const _h=SC['inv-home']; SC['inv-home']=()=>{ const o=_h(); const blk=devsBlock();
+  const m=o.body.indexOf('الخدمات الرئيسية'), i=m>0?o.body.lastIndexOf('<div class="sec"',m):-1; o.body=i>=0?o.body.slice(0,i)+blk+o.body.slice(i):o.body+blk; return o };
+})();
+
 /* status line in the profile */
 const _p=SC.profile; SC.profile=()=>{ const o=_p(); const st=dbState(); if(st==='off') return o;
   const txt={ok:'متصل · البيانات مشتركة بين المستثمر والمطوّر والوزارة',wait:'جارٍ الاتصال…',err:'غير متصل · سيُعاد المحاولة تلقائياً'}[st];
   o.body+=`<div class="dbline ${st}"><i></i><span>${txt}</span></div>`; return o };
 })();
-</script><style id="ahd-blue">.otp-show{display:flex;align-items:center;gap:10px;width:100%;border:1px dashed #9DB8EE;background:#E8F0FF;border-radius:14px;padding:12px 14px;font:inherit;color:#0A2463;cursor:pointer;text-align:start}.otp-show span{font-size:13px;color:#5A6B94}.otp-show b{font-size:22px;letter-spacing:6px;color:#1546C0;flex:1;text-align:center}.otp-show small{font-size:11.5px;color:#5A6B94}.hh-name b{font-size:20px!important;white-space:nowrap}.hh-logo>span{font-size:11.5px!important;color:#D6E3FF!important}.tq-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#0A2463!important;color:#fff!important;border:0!important;padding:14px!important;font-size:15.5px!important;flex-wrap:wrap}
-.tq-btn small{flex-basis:100%;text-align:center;font-weight:500;font-size:11.5px;color:#D6E3FF;margin-top:-6px}.tq-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.14);display:grid;place-items:center}
-.or-line{display:flex;align-items:center;gap:10px;color:#D6E3FF;font-size:12.5px;margin:4px 0}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
-.tq-wait{align-items:center!important;text-align:center;gap:10px!important;padding:22px 16px!important}.tq-num{font-size:44px;font-weight:700;color:#1546C0;letter-spacing:4px;line-height:1.1}
-.tq-spin{width:28px;height:28px;border-radius:50%;border:3px solid #E8F0FF;border-top-color:#1546C0;animation:tqs 0.9s linear infinite}@keyframes tqs{to{transform:rotate(360deg)}}
-.auth .linkbtn{align-self:center}
-/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
+</script><style id="ahd-blue">/* ===================== Ahd · blue identity (IBM Plex Sans Arabic) ===================== */
 :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
   --bg:#E9EEF8;--surface:#FFFFFF;--surface-2:#E8F0FF;--ink:#0A2463;--muted:#5A6B94;--line:#D3E0FA;
   --accent:#1546C0;--accent-soft:#E8F0FF;--on-accent:#FFFFFF;--brand:#1546C0;--brand-2:#0A2463;--on-brand:#FFFFFF;
@@ -3981,4 +4004,8 @@ a,.link{color:#1546C0}
 
 /* the map keeps its original look */
 .mapwrap,.mapbox2,#mapbox{--bg:#F2F3F5;--surface:#FFFFFF;--surface-2:#F6F4EE;--ink:#14213D;--muted:#5E6782;--line:#E1E4EA;--accent:#C49A45;--accent-soft:#F7EEDA;--on-accent:#14213D;--brand:#14275A;--brand-2:#0C1A3F;--on-brand:#FFFFFF;--g1:#F0D488;--g2:#BF9140;--gold:#996C14;--gold-soft:#F5EAD3}
+.dv-list{padding:4px 12px!important;gap:0!important}.dv-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}.dv-row:last-child{border-bottom:0}
+.dv-row b{display:block;font-size:14.5px;color:#0A2463}.dv-row small{color:#5A6B94;font-size:12px}.dv-row svg{color:#7C8DB4}
+.dv-logo{width:42px;height:42px;border-radius:12px;background:#E8F0FF;color:#1546C0;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}.dv-logo.lg{width:56px;height:56px;font-size:24px;border-radius:16px;background:#1546C0;color:#fff}
+.dv-head{gap:12px!important}.dv-head h2{font-size:16.5px}
 </style></body></html>
