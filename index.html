@@ -2053,7 +2053,6 @@ A.tqgo=()=>{ const c=digits((document.getElementById('tqc')||{}).value||''); if(
 function bindAuth(){
   const f1=document.getElementById('fInv'); if(f1) f1.onsubmit=e=>{e.preventDefault(); const d=digits(document.getElementById('ph').value);
     if(!/^[279]\d{7}$/.test(d)) return err('eph','أدخل رقم هاتف عُماني من 8 أرقام يبدأ بـ 9 أو 7 أو 2');
-    if(!DIRECTORY[d]) return err('eph','هذا الرقم غير مسجّل في النظام');
     sendOTP({type:'investor',d,phoneFmt:fmtPhone(d)}); S.screen='otp'; save(); render(true); };
   const ph=document.getElementById('ph'); if(ph){ ph.oninput=()=>{ph.value=digits(ph.value).slice(0,8);err('eph');showWho(ph.value)}; showWho(ph.value) }
   const f2=document.getElementById('fOtp'); if(f2){ const o=document.getElementById('otp'); o.oninput=()=>{o.value=digits(o.value).slice(0,4);err('eotp'); if(o.value.length===4) f2.requestSubmit()}; setTimeout(()=>o.focus(),50);
