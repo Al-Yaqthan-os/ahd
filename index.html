@@ -1926,14 +1926,14 @@ function wire(){ S.users=S.users||{};
   Object.keys(JKEYS).forEach(k=>{ delete S[k]; Object.defineProperty(S,k,{get(){return J()[k]},set(v){J()[k]=v},enumerable:false,configurable:true}) }); }
 window.withUser=(ph,fn)=>{const [k,i]=String(ph).split('#'),prev=S.as,u=S.users&&S.users[k],pc=u?u.cur:0; S.as=k; if(u&&i!=null){J(); u.cur=+i} try{return fn()}finally{ if(u&&i!=null) u.cur=pc; S.as=prev }};
 
-const DEVS={}; Object.values(PROJECTS).forEach(p=>DEVS[p.cr]={name:p.dev});
+const DEVS={}; Object.values(PROJECTS).forEach(p=>DEVS[p.cr]={name:p.dev}); try{ const L=JSON.parse(localStorage.getItem(KEY)||'{}').devs||{}; Object.assign(DEVS,Object.fromEntries(Object.entries(L).filter(([k])=>!DEVS[k]))) }catch(_){}
 const STAFF={'abdullah@mohup.com':{pw:'99698666',name:'عبدالله الحارثي',dept:'دائرة البيع على الخارطة'}};
 const AUTH=['login','otp','register','dev-login','gov-login'];
 delete NAV.cbo; delete ROLE.cbo;
 
 /* load / migrate */
 if(!S.v3){ S=fresh(); S.v3=true; }
-wire(); Object.entries({P:44,Q:27,R:58}).forEach(([k,v])=>{ if(S.done&&S.done[k]==null) S.done[k]=v });
+wire(); Object.entries({P:44,Q:27,R:58}).forEach(([k,v])=>{ if(S.done&&S.done[k]==null) S.done[k]=v }); Object.entries(S.nproj||{}).forEach(([k,p])=>{ if(!PROJECTS[k]){ PROJECTS[k]=Object.assign({},p,{b:[]}); DEVS[p.cr]=DEVS[p.cr]||{name:p.dev} } });
 Object.values(S.users).forEach(u=>{ if(!u.apts){u.apts=[u.j||blankJ()];u.cur=0;delete u.j} u.apts=u.apts.filter(a=>!a.unit||BLDG[a.unit.split('-')[0]]); if(!u.apts.length) u.apts=[blankJ()]; if(!(u.cur<u.apts.length)) u.cur=0 });
 function applySession(){ const s=S.session;
   if(!s){S.role=null;S.as=null;return}
@@ -2069,7 +2069,7 @@ function bindAuth(){
     const p=S.pending,k=keyOf(p.d); S.users[k]={name:n,phone:p.phoneFmt,civil:digits(document.getElementById('rc').value),created:new Date().toISOString(),apts:[blankJ()],cur:0};
     notify(['gov'],'مستثمر جديد',`${n} · ${p.phoneFmt}`); startSession({type:'investor',id:k}); };
   const f4=document.getElementById('fDev'); if(f4) f4.onsubmit=e=>{e.preventDefault(); const cr=digits(document.getElementById('cr').value), d=digits(document.getElementById('dph').value); let bad=false;
-    if(!DEVS[cr]){err('ecr','السجل التجاري غير مسجّل كمطوّر عقاري في المنصة');bad=true} else err('ecr');
+    if(!/^\d{5,10}$/.test(cr)){err('ecr','أدخل رقم السجل التجاري');bad=true} else { err('ecr'); if(!DEVS[cr]){ DEVS[cr]={name:'المطوّر · '+cr}; S.devs=S.devs||{}; S.devs[cr]=DEVS[cr]; save() } }
     if(!/^[279]\d{7}$/.test(d)){err('edph','أدخل رقم هاتف من 8 أرقام');bad=true} else err('edph');
     if(bad) return; sendOTP({type:'developer',cr,d,phoneFmt:fmtPhone(d)}); S.screen='otp'; save(); render(true); };
   const f5=document.getElementById('fGov'); if(f5) f5.onsubmit=e=>{e.preventDefault(); const u=document.getElementById('gu').value.trim().toLowerCase(), pw=document.getElementById('gp').value, s=STAFF[u];
@@ -2332,7 +2332,7 @@ const stats=pid=>{const p=PROJECTS[pid];let av=0,tot=0;p.b.forEach(l=>{av+=count
 window.projStats=stats; window.projMini=(k)=>mini(k);
 function mini(pid){ if(window.PH&&PH[pid]&&window.phImg) return `<img class="art projphoto" src="${phImg(pid)}" alt="${PROJECTS[pid].name}">`;
   const p=PROJECTS[pid]; let g='';
-  p.b.forEach((l,i)=>{const st=STY[l],[c1,c2]=COL[st],x=22+i*104,h=[78,96,70][i],y=120-h;
+  p.b.forEach((l,i)=>{const st=STY[l]||'omani',[c1,c2]=COL[st],x=22+i*104,h=[78,96,70][i],y=120-h;
     g+=`<rect x="${x}" y="${y}" width="78" height="${h}" fill="${c1}"/><rect x="${x+70}" y="${y}" width="8" height="${h}" fill="${c2}"/>`;
     if(st==='omani'){g+=`<rect x="${x-4}" y="${y-8}" width="14" height="${h+8}" fill="${c2}"/><rect x="${x+68}" y="${y-8}" width="14" height="${h+8}" fill="${c2}"/>`;for(let r=y+12;r<112;r+=16)for(let c=x+16;c<x+64;c+=13)g+=`<path d="M${c} ${r+10}v-6a3 3 0 016 0v6z" fill="#5F8597"/>`}
     else if(st==='coastal'){for(let r=y+10;r<116;r+=14){g+=`<rect x="${x-4}" y="${r+8}" width="86" height="2.5" fill="#fff"/>`;g+=`<rect x="${x+4}" y="${r}" width="66" height="8" fill="#7FA7B8"/>`}}
@@ -2417,7 +2417,7 @@ SC['inv-home']=()=>{
   ${S.reserved?`<button class="nextstep" data-go="${nextStep()[1]}"><span class="ns-i">${ic('pin',18)}</span><span style="flex:1;min-width:0"><span class="label">الخطوة التالية</span><b>${nextStep()[0]}</b></span>${ic('next',16)}</button>`:''}
   <div class="sec">أحدث المشاريع <a data-go="projects">عرض الكل ${ic('next',12)}</a></div>
   <div class="hscroll">${projs.map(([k,p])=>{const s=projStats(k),fav=(S.favs||[]).includes(k);return `<div class="pcard" data-go="buildings" data-p="${p.b[0]}" role="button" tabindex="0">
-    <div class="pc-img">${projMini(k)}<span class="pc-badge ${BADGE[k][1]}">${BADGE[k][0]}</span><button class="pc-fav ${fav?'on':''}" data-act="fav" data-k="${k}" aria-label="المفضلة" aria-pressed="${fav}">${ic('heart',18)}</button></div>
+    <div class="pc-img">${projMini(k)}<span class="pc-badge ${(BADGE[k]||['','new'])[1]}">${(BADGE[k]||['جديد'])[0]}</span><button class="pc-fav ${fav?'on':''}" data-act="fav" data-k="${k}" aria-label="المفضلة" aria-pressed="${fav}">${ic('heart',18)}</button></div>
     <div class="pc-body"><b>${p.name}</b><div class="pc-row">${ic('pin',14)}<span>${p.loc}</span></div>
     <div class="pc-row">${ic('bldg',14)}<span>يبدأ من ${fmt(s.from)} · <span class="num">${p.b.length}</span> ${p.b.length>1?'مباني':'مبنى'}</span></div>
     <div class="pc-row">${ic('cal',14)}<span>${p.hand}</span><span class="pc-go">${ic('next',14)}</span></div></div></div>`}).join('')}</div>
@@ -3795,7 +3795,7 @@ A.lang=()=>{ S.lang=isEN()?'ar':'en'; save(); applyDir(); render(); };
 .own-ready,.own-wait,.own-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.own-ready .btn,.own-ask .btn{align-self:stretch;margin-top:4px}</style><script>/* ---------- shared records: investor, developer and ministry work on one database ---------- */
 (function(){
 const DB_DEFAULT='';
-const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','blog','waCfg'];
+const SH=['users','appts','reqs','inv','bm','launch','done','notifs','seedC','seedDemo','seedK','blog','waCfg','devs','nproj'];
 let url='';
 try{ const q=new URLSearchParams(location.search).get('db'); if(q) localStorage.setItem('ahd-db',q); url=localStorage.getItem('ahd-db')||'' }catch(e){}
 url=(url||DB_DEFAULT).trim().replace(/\/+$/,'').replace(/\/?\.json$/,'');
@@ -3914,6 +3914,37 @@ const _pf=SC.profile; SC.profile=()=>{ const o=_pf(); if(S.role!=='investor') re
   o.body=`<div class="card ct-card"><div class="between"><h2>فئة المشتري</h2>${chip(CAT[mine].t,CAT[mine].c)}</div><span class="small muted">تحدد الفئة سعر الشقة لك. تتحقق منها وزارة الإسكان عند اعتماد العقد.</span>
    <div class="ct-pick">${Object.entries(CAT).map(([k,c])=>`<button class="${k===mine?'on':''}" data-act="setcat" data-c="${k}"><b>${c.t}</b><small>${c.k<1?'خصم '+Math.round((1-c.k)*100)+'%':c.k>1?'+'+Math.round((c.k-1)*100)+'%':'السعر الأساسي'}</small></button>`).join('')}</div></div>`+o.body; return o };
 A.setcat=el=>{ const u=S.users[S.as]; if(!u) return; u.cat=el.dataset.c; save(); render(); toast('صارت الأسعار حسب فئة: '+CAT[u.cat].t) };
+})();
+
+/* ---------- a new developer (any commercial registration) can start with a first project ---------- */
+(function(){
+const mine=()=>Object.keys(PROJECTS).filter(p=>S.session&&PROJECTS[p].cr===S.session.id);
+/* investors only see projects that have at least one approved building */
+const live=fn=>()=>{ const hid={}; Object.keys(PROJECTS).forEach(k=>{ if(!PROJECTS[k].b.length){ hid[k]=PROJECTS[k]; delete PROJECTS[k] } }); try{ return fn() } finally { Object.assign(PROJECTS,hid) } };
+['projects','inv-home','developer','buildings'].forEach(k=>{ if(SC[k]) SC[k]=live(SC[k]) });
+/* first launch: the project is created together with its first building */
+const _dl=SC['dev-launch']; SC['dev-launch']=()=>{ if(mine().length) return _dl();
+  const cr=S.session.id; PROJECTS.__new={name:'مشروع جديد',loc:'',area:'',dev:(window.DEVNAME&&DEVNAME(cr))||'',cr,b:[],k:1,hand:'',permit:''};
+  let o; try{ o=_dl() } finally { delete PROJECTS.__new }
+  o.body=o.body.replace(/<div class="field"><label for="lpid">[\s\S]*?<\/select><\/div>/,`<input type="hidden" id="lpid" value="__new">
+   <div class="field"><label for="lpn">اسم المشروع</label><input class="input" id="lpn" maxlength="40" placeholder="مثال: مساكن الحيل"><span class="err" id="elpn"></span></div>
+   <div class="field"><label for="lpl">الموقع</label><input class="input" id="lpl" maxlength="40" placeholder="مثال: الحيل، السيب"><span class="err" id="elpl"></span></div>`).replace('<h2>المبنى</h2>','<h2>مشروعك الأول</h2>');
+  return o };
+const bind=()=>{ const f=document.getElementById('fLaunch'); if(!f||f.dataset.nb) return; f.dataset.nb=1;
+  f.addEventListener('submit',e=>{ const h=document.getElementById('lpid'); if(!h||h.value!=='__new') return;
+    const n=document.getElementById('lpn').value.trim(), l=document.getElementById('lpl').value.trim(); let ok=true;
+    document.getElementById('elpn').textContent=n.length<3?(ok=false,'اكتب اسم المشروع'):''; document.getElementById('elpl').textContent=l.length<3?(ok=false,'اكتب موقع المشروع'):'';
+    if(!ok){ e.stopImmediatePropagation(); e.preventDefault(); return }
+    const pid='np'+Date.now().toString(36), cr=S.session.id, p={name:n,loc:l,area:l.split('،')[0].trim(),dev:S.session.name||('المطوّر · '+cr),cr,b:[],k:1,hand:'يُحدد بعد الاعتماد',permit:'',x:50,y:50};
+    S.nproj=S.nproj||{}; S.nproj[pid]=p; PROJECTS[pid]=Object.assign({},p,{b:[]}); h.value=pid },true) };
+const _ar=window.afterRender; window.afterRender=function(){ if(_ar) _ar(); bind() };
+/* company page before anything is approved */
+const _co=SC['dev-co']; SC['dev-co']=()=>{ const o=_co(); if(S.role!=='developer') return o; const P=mine(); if(P.length) return o;
+  const name=S.session.name||'', pend=Object.keys(BLDG).filter(k=>P.includes(BLDG[k].p));
+  o.body=`<div class="card dv-head"><div class="row"><span class="dv-logo lg">${(name.trim().split(/\s+/).pop()||'م')[0]}</span><div class="grow"><h2>${esc(name)}</h2><span class="small muted">السجل التجاري <span class="num">${esc(S.session.id)}</span></span></div></div>
+   ${pend.length?`<span class="small muted">طلبك عند وزارة الإسكان. أول ما تعتمد المبنى يظهر مشروعك للمستثمرين.</span>${pend.map(k=>`<div class="kv"><span>${PROJECTS[BLDG[k].p].name} · ${BLDG[k].name}</span>${chip(window.bInfo&&bInfo(k).st==='rejected'?'مرفوض':'بانتظار الاعتماد',window.bInfo&&bInfo(k).st==='rejected'?'c-red':'c-gold')}</div>`).join('')}`
+   :`<span class="small muted">ما عندك مشاريع في المنصة بعد. ابدأ بطرح أول مبنى، وتراجعه الوزارة قبل ما يظهر للمستثمرين.</span>`}
+   <button class="btn primary" data-go="dev-launch">${ic('plus',18)} طرح مبنى جديد</button></div>`+o.body; return o };
 })();
 
 /* status line in the profile */
