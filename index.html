@@ -1312,7 +1312,7 @@ SC['cbo-log']=()=>({title:'العمليات',body:`<div class="card">${S.txns.le
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 function render(scrollTop){
-  const o=(SC[S.screen]||SC.splash)();
+  let o; try{ o=(SC[S.screen]||SC.splash)() }catch(e){ console.error(e); if(!sessionStorage.getItem('ahd-reset')){ sessionStorage.setItem('ahd-reset','1'); try{localStorage.removeItem(KEY)}catch(_){} location.reload(); return } S.screen=S.role&&NAV[S.role]?NAV[S.role][0][0]:'login'; o=(SC[S.screen]||SC.login)() }
   if(o.bare) app.innerHTML=o.body;
   else{
     const root=isRoot(S.screen),u=unread(),nav=NAV[S.role]||[],nk='notifs';
