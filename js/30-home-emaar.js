@@ -27,7 +27,7 @@ SC['inv-home']=()=>{ const o=_h(), tab=S.htab||'home', F=FEAT().filter(live), i=
     <button class="hold-row" data-go="law">${ic('gov',20)}<span class="grow"><b>المركز القانوني</b><small>حقوقك في القانون والعقد</small></span>${ic('next',16)}</button></div>
    <div class="card eh-intro"><h2>دائرة البيع على الخارطة</h2><span>وزارة الإسكان والتخطيط العمراني · سلطنة عُمان</span><span class="small muted">تراجع الدائرة طلبات طرح المباني، وتتابع حسابات الضمان ونسب الإنجاز، وتصدر الملكية بعد التسليم.</span></div>`;
   else body=`<div class="card eh-intro"><h2>مرحباً بك${first?`، ${esc(first)}`:''}</h2><span>اكتشف المشاريع العقارية المرخّصة في سلطنة عُمان، واحجز شقتك بعقد مسجّل لدى وزارة الإسكان وفلوسك في حساب ضمان المبنى.</span></div>${rest}`;
-  return {noTop:true,body:`<div class="ehome">${bar}${hero}<div class="eh-main">${tabs}${body}</div></div>`} };
+  return {noTop:true,body:`<div class="ehome">${bar}<div class="eh-main">${tabs}${body}</div></div>`} };
 A.htab=el=>{ S.htab=el.dataset.v; save(); render(); try{ document.querySelector('.eh-tabs').scrollIntoView({block:'start'}) }catch(e){} };
 /* rotate the featured photo in place, without re-rendering the page */
 let rot; const _ar=window.afterRender; window.afterRender=function(){ if(_ar) _ar(); clearInterval(rot); if(!document.getElementById('ehPhoto')) return;
