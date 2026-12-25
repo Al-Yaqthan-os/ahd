@@ -1,3 +1,4 @@
+window.__q0=location.search;
 document.documentElement.dir='rtl';document.documentElement.lang='ar';
 /* ---------- icons ---------- */
 const I={
