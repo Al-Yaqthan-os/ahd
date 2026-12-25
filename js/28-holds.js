@@ -128,8 +128,10 @@ const _res=A.reserve; A.reserve=el=>{ const id=el&&el.dataset.u, h=H().find(x=>x
   if(h&&S.reserved&&S.unit===id&&stOf(h)==='held'){ h.st='done'; h.doneAt=t0(); const t=addTxn('hold',FEE); t.label='مبلغ الحجز المبدئي '+h.no; S.holdGo=null; save() } };
 
 /* ---- home, profile, legal centre ---- */
-const _ih=SC['inv-home']; SC['inv-home']=()=>{ const o=_ih(); const A_=mine().filter(h=>stOf(h)==='held'); if(!A_.length) return o;
-  const card=A_.map(h=>`<button class="nextap" data-go="holds"><span class="ap-d">${ic('lock',22)}</span><span class="grow"><small>حجز مبدئي</small><b>الشقة <span class="num">${uNo(h.unit)}</span> · ${esc(h.T.project)}</b><small>${left(h)}</small></span>${ic('next',16)}</button>`).join('');
+const _ih=SC['inv-home']; SC['inv-home']=()=>{ const o=_ih(); const A_=mine().filter(h=>stOf(h)==='held');
+  const laws=`<div class="between"><div class="sec" style="margin:0">حقوقك في القانون</div><button class="linkbtn" data-go="law">كل المواد</button></div>
+   <div class="lawstrip">${['a29','a37','a25','a17','a18','a22','a28','a6'].map(k=>`<button class="lawc" data-go="law"><span>${LAW[k][0]}</span><b>${LAW[k][1]}</b><small>${LAW[k][3]}</small></button>`).join('')}</div>`;
+  const card=laws+A_.map(h=>`<button class="nextap" data-go="holds"><span class="ap-d">${ic('lock',22)}</span><span class="grow"><small>حجز مبدئي</small><b>الشقة <span class="num">${uNo(h.unit)}</span> · ${esc(h.T.project)}</b><small>${left(h)}</small></span>${ic('next',16)}</button>`).join('');
   const i=o.body.indexOf('<div class="between"><div class="sec" style="margin:0">المطوّرون'); o.body=i>=0?o.body.slice(0,i)+card+o.body.slice(i):card+o.body; return o };
 const _pf=SC.profile; SC.profile=()=>{ const o=_pf(); const row=(go,ico,t,s)=>`<button class="hold-row" data-go="${go}">${ic(ico,20)}<span class="grow"><b>${t}</b><small>${s}</small></span>${ic('next',16)}</button>`;
   o.body=`<div class="card" style="padding:4px 14px">${S.role==='investor'?row('holds','lock','حجوزاتي المبدئية',`${mine().filter(h=>stOf(h)==='held').length} حجز نشط`):''}${row('law','gov','المركز القانوني','مواد قانون التنظيم العقاري بلغة بسيطة')}</div>`+o.body; return o };
