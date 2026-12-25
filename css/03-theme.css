@@ -163,3 +163,8 @@ html:has(.home-hero),html:has(.home-hero) body,body:has(.home-hero) .app,body:ha
 .home-hero .hh-ic{background:#F5F1E8!important;border:1px solid #E7DFD0!important;color:#132A46!important}
 .home-hero .hh-lang{color:#132A46!important}
 .home-hero .hh-text{top:46px!important}
+.guest-btn{display:flex!important;flex-direction:column;gap:2px;margin-top:10px;border:1px dashed #B9934C!important;background:#FBF6EC!important;color:#132A46!important}
+.guest-btn small{font-weight:500;color:#6B7280;font-size:12px}
+.guest-gate{align-items:center;text-align:center;gap:10px!important;padding:24px 18px!important}.guest-gate .btn{width:100%}
+.gg-ic{width:56px;height:56px;border-radius:16px;background:#F3E9D2;color:#8A6A2C;display:grid;place-items:center}
+.guest-bar{flex-direction:row!important;align-items:center;gap:12px!important;background:#FBF6EC!important;border-color:#D8C9A8!important}.guest-bar small{display:block;color:#6B7280;font-size:12px}.guest-bar .btn{flex:none;width:auto;padding-inline:16px}

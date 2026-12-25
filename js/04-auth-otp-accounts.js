@@ -111,7 +111,7 @@ const err=(id,m)=>{const e=document.getElementById(id);if(e)e.textContent=m||''}
 function startSession(sess){ try{document.getElementById('banner').classList.remove('show')}catch(_){} if(sess.type==='investor'&&S.tqLink&&S.users[sess.id]){ S.users[sess.id].civil=S.tqLink; S.users[sess.id].theqa=true } S.tqLink=null; S.tq=null; S.session=sess; S.pending=null; S.hist=[]; applySession(); S.screen=NAV[S.role][0][0]; save(); render(true);
   toast(sess.type==='investor'?`أهلاً ${S.users[sess.id].name.split(' ')[0]}`:`تم الدخول: ${sess.name}`); }
 function logout(to){ stopAuto(); S.session=null; S.pending=null; applySession(); S.hist=[]; S.param=null; S.screen=to||'login'; save(); render(true); }
-window.logout=logout;
+window.logout=logout; window.blankJ=blankJ;
 /* ---------- entry from the Amlak app: ?from=amlak&phone=9XXXXXXX&name=...&civil=...&cat=elig|cit|for
    Amlak opens this service in a WebView or iframe with the signed-in user's details, so the user does not sign in twice.
    In production these details must come in a token signed by Amlak and checked on a server. ---------- */
