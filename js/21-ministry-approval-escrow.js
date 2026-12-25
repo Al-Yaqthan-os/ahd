@@ -12,7 +12,7 @@ function inject(){ Object.entries(LS()).forEach(([k,o])=>{ if(!o.pid||!PROJECTS[
   const b=PROJECTS[o.pid].b; if(o.st==='approved'&&!b.includes(k)) b.push(k) }) }
 inject();
 const _bL=window.bL;
-const info=k=>{ const o=LS()[k]; if(o) return o; const a=h(k+'esc'); return {st:'approved',pid:BLDG[k].p,letter:bL(k),escrow:{bank:BANKS[a%BANKS.length],acct:'ESC-'+String(a%90000000+10000000)},seed:true} };
+const info=k=>{ const o=LS()[k]; if(o) return o; const a=h(k+'esc'); return {st:'approved',pid:BLDG[k].p,letter:bL(k),escrow:{bank:BANKS[a%BANKS.length],acct:PROJECTS[BLDG[k].p].esc||'ESC-'+String(a%90000000+10000000)},seed:true} };
 const approved=k=>info(k).st==='approved';
 window.bInfo=info;
 

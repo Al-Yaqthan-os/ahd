@@ -91,8 +91,8 @@ function ctex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w
 
 /* ---------- the project: three real-style buildings ---------- */
 const xOf=l=>{const bs=PROJECTS[BLDG[l].p].b;return bs.length===1?0:[-25,0,25][bs.indexOf(l)]};
-const NAMES={A:'الريّان',B:'النسيم',C:'الصخرة',D:'الوادي',E:'الفلج',F:'السدر',G:'المدار',H:'الأفق',I:'الواحة',J:'اللبان',K:'البحر',L:'الجبل',M:'الشاطئ',N:'النخيل',O:'القلعة',P:'المرتفع',Q:'السفح',R:'الغاف',S:'اللؤلؤ',T:'المرجان',U:'المرفأ',V:'الموج',W:'الربى',X:'السهل'};
-const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani',S:'modern',T:'luxe',U:'coastal',V:'terrace',W:'omani',X:'terrace'};
+const NAMES={A:'الريّان',B:'النسيم',C:'الصخرة',D:'الوادي',E:'الفلج',F:'السدر',G:'المدار',H:'الأفق',I:'الواحة',J:'اللبان',K:'البحر',L:'الجبل',M:'الشاطئ',N:'النخيل',O:'القلعة',P:'المرتفع',Q:'السفح',R:'الغاف',S:'اللؤلؤ',T:'المرجان',U:'المرفأ',V:'الموج',W:'الربى',X:'السهل',Y:'المدى'};
+const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani',S:'modern',T:'luxe',U:'coastal',V:'terrace',W:'omani',X:'terrace',Y:'luxetall'};
 const STYLES={luxe:'برج سكني فاخر: إطار حجري فاتح، شرفات زجاجية بأحواض زرع، كاسرات خشبية، وسطح بمظلة',luxetall:'البرج الرئيسي: مدخل زجاجي بارتفاع طابقين بأعمدة حجرية، واجهة زجاجية وسطية، وتاج علوي مضيء',modern:'تصميم معاصر: جناح مكسو بالخشب بنوافذ شبكية، وجناح أبيض بزاوية منحنية وشرفات زجاجية ملتفّة، وطابق أرضي داكن للمحلات',omani:'طراز عُماني حديث: أقواس عميقة، مشربيات، أبراج زاوية وشُرفات مسنّنة',coastal:'طراز ساحلي معاصر: شرفات بيضاء ممتدة، زجاج من الأرض للسقف، وكاسرات شمس خشبية',terrace:'طراز جبلي متدرّج: حجر رملي، نوافذ عميقة بإطارات خشبية، وتراسات مزروعة'};
 const STC={avail:0x3FA35B,res:0xE8A530,sold:0xC0423F,mine:0x2F72C4};
 let BS=null; const BSS={};

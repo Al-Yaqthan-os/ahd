@@ -1,6 +1,6 @@
 /* ===================== projects across Muscat, Seeb and Barka ===================== */
 (function(){
-const STY={A:'omani',B:'coastal',C:'terrace',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani',S:'omani',T:'luxe',U:'coastal',V:'terrace',W:'omani',X:'terrace'};
+const STY={A:'omani',B:'coastal',C:'terrace',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani',S:'omani',T:'luxe',U:'coastal',V:'terrace',W:'omani',X:'terrace',Y:'luxetall'};
 const COL={luxe:['#E8DECD','#34373C'],luxetall:['#E8DECD','#34373C'],modern:['#F1F2F0','#8B5E3C'],omani:['#F4EFE6','#E3D7C2'],coastal:['#F7F7F4','#9FC1CF'],terrace:['#D8BC90','#B99A6E']};
 const stats=pid=>{const p=PROJECTS[pid];let av=0,tot=0;p.b.forEach(l=>{av+=countSt(l,'avail');tot+=20});
   return {av,tot,from:Math.min(...p.b.map(l=>priceOf(l+'-4','bare'))),done:Math.round(p.b.reduce((a,l)=>a+S.done[l],0)/p.b.length)}};

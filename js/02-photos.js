@@ -7,6 +7,7 @@ window.PH=window.PH||{};window.PH.khd_top="assets/photos/khd_top.jpg";
 PH.jqm="assets/photos/jqm.jpg";
 PH.mrb="assets/photos/mrb.jpg";
 PH.rbb="assets/photos/rbb.jpg";
+PH.mdk="assets/photos/mdk.jpg";
 PH.r_bed="assets/photos/r_bed.jpg";
 PH.r_kit="assets/photos/r_kit.jpg";
 PH.r_liv="assets/photos/r_liv.jpg";
