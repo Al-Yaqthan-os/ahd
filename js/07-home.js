@@ -1,6 +1,6 @@
 /* ===================== navy & gold home screen ===================== */
 (function(){
-const BADGE={khw:['الأكثر طلباً','hot'],khd:['جديد','new'],shc:['حصري','vip'],mwl:['جاهز للتسليم','ready'],brk:['أسعار مميزة','deal'],azb:['إطلاق جديد','new'],amr:['سكن ميسّر','deal']};
+const BADGE={khw:['الأكثر طلباً','hot'],khd:['جديد','new'],shc:['حصري','vip'],mwl:['جاهز للتسليم','ready'],brk:['أسعار مميزة','deal'],azb:['إطلاق جديد','new'],amr:['سكن ميسّر','deal'],jqm:['إطلاق جديد','new'],mrb:['إطلالة ساحلية','vip'],rbb:['إطلاق جديد','new']};
 const SLIDES=[['مرحباً بك','اكتشف المشاريع العقارية المتاحة لك'],['شقتك محمية حتى التسليم','وزارة الإسكان تسجّل كل دفعة على عقدك'],['ادفع بالطريقة اللي تناسبك','خصم مباشر، استقطاع من الراتب، أو سداد يدوي']];
 const heroArt=`<svg class="hh-art" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14275A"/><stop offset=".45" stop-color="#4B4F86"/><stop offset=".75" stop-color="#C98A6B"/><stop offset="1" stop-color="#F3C27A"/></linearGradient>

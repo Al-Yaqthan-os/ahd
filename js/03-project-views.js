@@ -91,8 +91,8 @@ function ctex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w
 
 /* ---------- the project: three real-style buildings ---------- */
 const xOf=l=>{const bs=PROJECTS[BLDG[l].p].b;return bs.length===1?0:[-25,0,25][bs.indexOf(l)]};
-const NAMES={A:'الريّان',B:'النسيم',C:'الصخرة',D:'الوادي',E:'الفلج',F:'السدر',G:'المدار',H:'الأفق',I:'الواحة',J:'اللبان',K:'البحر',L:'الجبل',M:'الشاطئ',N:'النخيل',O:'القلعة'};
-const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani'};
+const NAMES={A:'الريّان',B:'النسيم',C:'الصخرة',D:'الوادي',E:'الفلج',F:'السدر',G:'المدار',H:'الأفق',I:'الواحة',J:'اللبان',K:'البحر',L:'الجبل',M:'الشاطئ',N:'النخيل',O:'القلعة',P:'المرتفع',Q:'السفح',R:'الغاف',S:'اللؤلؤ',T:'المرجان',U:'المرفأ',V:'الموج',W:'الربى',X:'السهل'};
+const STYLE_OF={A:'modern',B:'modern',C:'modern',D:'luxe',E:'luxetall',F:'luxe',G:'coastal',H:'coastal',I:'omani',J:'omani',K:'coastal',L:'terrace',M:'coastal',N:'terrace',O:'omani',P:'coastal',Q:'terrace',R:'omani',S:'modern',T:'luxe',U:'coastal',V:'terrace',W:'omani',X:'terrace'};
 const STYLES={luxe:'برج سكني فاخر: إطار حجري فاتح، شرفات زجاجية بأحواض زرع، كاسرات خشبية، وسطح بمظلة',luxetall:'البرج الرئيسي: مدخل زجاجي بارتفاع طابقين بأعمدة حجرية، واجهة زجاجية وسطية، وتاج علوي مضيء',modern:'تصميم معاصر: جناح مكسو بالخشب بنوافذ شبكية، وجناح أبيض بزاوية منحنية وشرفات زجاجية ملتفّة، وطابق أرضي داكن للمحلات',omani:'طراز عُماني حديث: أقواس عميقة، مشربيات، أبراج زاوية وشُرفات مسنّنة',coastal:'طراز ساحلي معاصر: شرفات بيضاء ممتدة، زجاج من الأرض للسقف، وكاسرات شمس خشبية',terrace:'طراز جبلي متدرّج: حجر رملي، نوافذ عميقة بإطارات خشبية، وتراسات مزروعة'};
 const STC={avail:0x3FA35B,res:0xE8A530,sold:0xC0423F,mine:0x2F72C4};
 let BS=null; const BSS={};
@@ -401,7 +401,7 @@ SC.buildings=()=>{const b=S.param||S.bldg||'A'; S.bldg=b; let rows='';
    <div class="vtools"><button data-act="vview" data-v="front">الأمام</button><button data-act="vview" data-v="back">الخلف</button><button data-act="vview" data-v="top">من الأعلى</button><button data-act="vview" data-v="all">المشروع كامل</button><button data-act="vauto" class="${!BS||BS.ctl.auto?'on':''}">${ic('repeat',14)} تدوير</button><button data-act="vshow" class="${show?'on':''}">التوفر</button></div></div>
   <div class="small muted hint" style="text-align:center">اضغط على أي شقة في الواجهة لعرض سعرها وجولتها</div>
   <div id="selCard"></div>
-  <div class="card stack" style="gap:2px"><b style="font-family:var(--f-display);font-size:16px">${PROJECTS[BLDG[b].p].name}</b><div class="muted small">${PROJECTS[BLDG[b].p].dev} · ${PROJECTS[BLDG[b].p].loc}</div></div>
+  <div class="card stack" style="gap:2px"><b style="font-family:var(--f-display);font-size:16px">${PROJECTS[BLDG[b].p].name}</b><div class="muted small">${PROJECTS[BLDG[b].p].dev} · ${PROJECTS[BLDG[b].p].loc}</div>${PROJECTS[BLDG[b].p].desc?`<div class="small" style="margin-top:4px;line-height:1.7">${PROJECTS[BLDG[b].p].desc}</div>`:''}</div>
   <div class="btabs" role="tablist" ${PROJECTS[BLDG[b].p].b.length<2?'hidden':''}>${PROJECTS[BLDG[b].p].b.map(k=>`<button role="tab" aria-selected="${k===b}" class="${k===b?'on':''}" data-go="buildings" data-p="${k}">${BLDG[k].name}<small>${countSt(k,'avail')} متاحة</small></button>`).join('')}</div>
   <div class="card" style="gap:4px"><b style="font-family:var(--f-display)">المبنى ${bL(b)} · ${NAMES[b]}</b><span class="small muted">${STYLES[STYLE_OF[b]]}</span></div>
   <div class="grid3"><div class="fact"><span class="label">الإنجاز</span><b class="num">${S.done[b]}%</b></div><div class="fact"><span class="label">يبدأ من</span><b>${fmt(priceOf(b+'-4','bare'))}</b></div><div class="fact"><span class="label">التسليم</span><b>${b==='C'?'2028':'2027'}</b></div></div>

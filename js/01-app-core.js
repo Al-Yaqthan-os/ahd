@@ -48,7 +48,10 @@ const PROJECTS={
  mwl:{name:'مساكن الموالح الذكية',loc:'الموالح، السيب',area:'السيب',dev:'المطوّر أ',cr:'1234567',b:['J','K','L'],k:.93,hand:'جاهز للتسليم 2026',permit:'MHUP-OP-2024-0877',x:72,y:40},
  brk:{name:'شرفات بركاء',loc:'بركاء، جنوب الباطنة',area:'بركاء',dev:'المطوّر ب',cr:'2345678',b:['M','N','O'],k:.78,hand:'الربع الثالث 2029',permit:'MHUP-OP-2026-0519',x:16,y:36},
  azb:{name:'مرتفعات العذيبة',loc:'العذيبة، بوشر',area:'مسقط',dev:'المطوّر ث',cr:'4567890',b:['P','Q'],k:1.05,hand:'الربع الثالث 2028',permit:'MHUP-OP-2026-0611',x:60,y:50},
- amr:{name:'واحة العامرات',loc:'العامرات، مسقط',area:'مسقط',dev:'المطوّر ج',cr:'5678901',b:['R'],k:.82,hand:'الربع الأول 2028',permit:'MHUP-OP-2026-0702',x:70,y:60}
+ amr:{name:'واحة العامرات',loc:'العامرات، مسقط',area:'مسقط',dev:'المطوّر ج',cr:'5678901',b:['R'],k:.82,hand:'الربع الأول 2028',permit:'MHUP-OP-2026-0702',x:70,y:60},
+ jqm:{name:'جمان القرم',loc:'القرم، مسقط',area:'مسقط',dev:'المطوّر أ',cr:'1234567',b:['S','T'],k:1.18,hand:'الربع الثاني 2028',permit:'MHUP-OP-2026-0811',x:80,y:52,desc:'فلل ومساكن حديثة مصممة وفق معايير البناء والاستدامة في سلطنة عُمان.'},
+ mrb:{name:'مرافئ بركاء',loc:'بركاء، جنوب الباطنة',area:'بركاء',dev:'المطوّر أ',cr:'1234567',b:['U','V'],k:.9,hand:'الربع الرابع 2028',permit:'MHUP-OP-2026-0846',x:20,y:42,desc:'مشروع تطوير متعدد الاستخدامات يجمع الوحدات التجارية والسكنية بإطلالة ساحلية.'},
+ rbb:{name:'رُبى بوشر',loc:'بوشر، مسقط',area:'مسقط',dev:'المطوّر ب',cr:'2345678',b:['W','X'],k:1.08,hand:'الربع الأول 2029',permit:'MHUP-OP-2026-0873',x:66,y:54,desc:'مجمع سكني متكامل مع مرافق خدمية ومساحات خضراء.'}
 };
 const BLDG={};Object.entries(PROJECTS).forEach(([p,o])=>o.b.forEach((l,i)=>BLDG[l]={name:'المبنى '+'ABCDEFGH'[i],sub:'5 طوابق · 20 شقة',p,k:o.k}));
 const projOf=id=>PROJECTS[BLDG[String(id||'A').split('-')[0]].p];
@@ -72,11 +75,12 @@ function baseSt(b,n){
 const KEY='daman-v2';
 const fresh=()=>({screen:'splash',role:null,hist:[],param:null,bldg:'A',
   unit:null,reserved:false,signed:false,contractOk:false,downPaid:false,mandate:false,months:0,txns:[],
-  done:{A:62,B:48,C:21,D:35,E:30,F:12,G:74,H:66,I:58,J:96,K:92,L:100,M:8,N:5,O:0,P:44,Q:27,R:58},own:0,deed:null,deedDate:null,auto:false,lastApi:null,
+  done:{A:62,B:48,C:21,D:35,E:30,F:12,G:74,H:66,I:58,J:96,K:92,L:100,M:8,N:5,O:0,P:44,Q:27,R:58,S:38,T:22,U:31,V:15,W:26,X:9},own:0,deed:null,deedDate:null,auto:false,lastApi:null,
   wa:[],waSeen:0,
   notifs:[{to:['gov'],t:'شكوى: طلب جدول التسليم',b:'مشترٍ في المبنى C يطلب الجدول الزمني للتسليم (بيانات تجريبية).',d:'أمس',r:{}},
           {to:['developer'],t:'اعتماد تحديث البناء',b:'اعتمدت الوزارة تقرير إنجاز المبنى A لشهر أكتوبر.',d:'1 نوفمبر',r:{}}]});
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+try{const f0=fresh().done; S.done=S.done||{}; for(const k in f0) if(S.done[k]==null) S.done[k]=f0[k]}catch(e){}
 S.auto=false;
 if(!S.role&&!['login','role'].includes(S.screen)) S.screen='splash';
 if(S.screen!=='splash'&&S.role) {}
