@@ -24,7 +24,7 @@ const GAL=[['building','واجهة المبنى'],['g_living','الصالة وا
 
 /* ---------- WebGL engine ---------- */
 const GL=window.__GL={ok:null,r:null,c:null,raf:0,host:null,scene:null,cam:null,ctl:null,onTap:null,clear:0x1a1d1b};
-function glOK(){ if(GL.ok!==null) return GL.ok; try{const c=document.createElement('canvas');GL.ok=!!(window.THREE&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){GL.ok=false} return GL.ok }
+function glOK(){ if(GL.ok!==null) return GL.ok; if(!window.THREE) return false; try{const c=document.createElement('canvas');GL.ok=!!(window.THREE&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){GL.ok=false} return GL.ok }
 function ensureGL(){
   if(GL.r) return true; if(!glOK()) return false;
   try{
